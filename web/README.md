@@ -1,8 +1,10 @@
 # Morse Code Trainer: web version
 
 The desktop app's exercises in the browser: flashcards, Koch lessons, translation drills, keyer
-practice, the timed test and the sandbox. It is a static site in plain HTML, CSS and JavaScript,
+practice, the timed test, the sandbox, and the daily practice with a progress overview. It is a static site in plain HTML, CSS and JavaScript,
 with no dependencies and no build step.
+
+It is published at <https://sandersirge.github.io/MorseCodeTrainer/> from `main`.
 
 ## Run it
 
@@ -22,7 +24,7 @@ Progress is saved in the browser (`localStorage`), separately from the desktop a
 | `js/app.js` | Start-up and routing (`#/ope/koch` and so on) |
 | `js/screens/` | One file per screen |
 | `js/ui.js`, `css/style.css` | Shared page layout, widgets and styling |
-| `js/morse.js`, `scoring.js`, `training.js`, `testSession.js`, `keyer.js` | Exercise logic, no DOM access |
+| `js/morse.js`, `scoring.js`, `training.js`, `practice.js`, `testSession.js`, `keyer.js` | Exercise logic, no DOM access |
 | `js/audio.js` | Morse timing, sound and WAV files |
 | `js/progress.js` | Saved progress and audio settings |
 | `js/data.js` | **Generated**: UI texts, Morse tables, exercises, words |

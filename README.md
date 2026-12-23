@@ -3,6 +3,8 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE.md)
 [![CI](https://github.com/sandersirge/MorseCodeTrainer/actions/workflows/ci.yml/badge.svg)](https://github.com/sandersirge/MorseCodeTrainer/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https://sandersirge.github.io/MorseCodeTrainer/coverage.json)](https://sandersirge.github.io/MorseCodeTrainer/coverage/)
+[![Web version](https://img.shields.io/badge/web-open-2563eb.svg)](https://sandersirge.github.io/MorseCodeTrainer/)
 
 An interactive Morse code learning application built with Python and CustomTkinter. Learn Morse code with flashcards, Koch-method listening lessons, translation drills, a straight-key practice mode, free-form translation and timed tests. The UI is in Estonian.
 
@@ -11,6 +13,12 @@ An interactive Morse code learning application built with Python and CustomTkint
 ![Pygame](https://img.shields.io/badge/Pygame-Audio-green)
 
 ## ✨ Features
+
+### 📅 Daily Practice and Progress
+
+Five minutes of short questions about your weakest characters: read them, hear them or write them in
+Morse. Finishing a session every day builds a streak. The progress page shows how well you know every
+character.
 
 ### 🔤 Translation Training
 
@@ -143,7 +151,8 @@ morse-trainer
 
 ### Web Version
 
-The same exercises run in the browser from [`web/`](web/README.md):
+The same exercises run in the browser at <https://sandersirge.github.io/MorseCodeTrainer/>. Every push to `main`
+publishes the site with `.github/workflows/pages.yml`. To run it from [`web/`](web/README.md) locally:
 
 ```bash
 python -m http.server 8000 --directory web
@@ -168,9 +177,11 @@ pytest -m smoke -q
 ### Run with Coverage Report
 
 ```bash
-pip install pytest-cov
-pytest --cov=morsetrainer --cov-report=html
+pytest --cov --cov-report=html
 ```
+
+The badge at the top and the [published report](https://sandersirge.github.io/MorseCodeTrainer/coverage/) are updated on every push
+to `main`. They cover the Python code; the JavaScript code has its own tests in `web/tests/`.
 
 ### HTML Test Report
 
@@ -187,7 +198,7 @@ After running tests, an HTML report is generated at `reports/report.html`.
 | `tests/resources/`      | Asset loading and constants                         |
 | `tests/exceptions/`     | Exception hierarchy, error codes, user messages     |
 | `tests/application/`    | DI wiring and bootstrap integration                 |
-| `tests/views/`          | Theme tokens, widget helpers, regressions           |
+| `tests/views/`          | Theme, widgets, and a walk through every screen     |
 | `tests/test_smoke.py`   | Fast bootstrap sanity checks (`pytest -m smoke`)    |
 
 ## 📁 Project Structure
@@ -209,7 +220,7 @@ MorseCodeTrainer/
 │       ├── strings.py        # All UI text (Estonian), looked up with t("key")
 │       ├── navigator.py      # Routing callbacks
 │       ├── view_stack.py     # Frame-swap navigation
-│       ├── controllers/      # Presenters: flashcards, translation, test, sandbox, Koch, keyer
+│       ├── controllers/      # Presenters: flashcards, translation, test, sandbox, Koch, keyer, daily practice
 │       ├── exceptions/       # Typed exceptions with user messages
 │       ├── model/            # Sessions, scoring, Koch/word-drill logic, keyer decoder
 │       ├── resources/        # Morse tables, exercise texts, word list

@@ -33,6 +33,7 @@ dependencies = [
 dev = [
     "hypothesis>=6.0,<7",
     "pytest>=9.0.2,<10",
+    "pytest-cov>=7.0,<8",
     "pytest-html>=4.2,<5",
     "pyinstaller>=6.0,<7",
     "ruff>=0.17,<0.18",
@@ -67,6 +68,13 @@ indent-style = "tab"
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP"]
 ignore = ["E501", "W191"]
+
+[tool.coverage.run]
+source = ["morsetrainer"]
+branch = true
+
+[tool.coverage.report]
+exclude_also = ["if TYPE_CHECKING:"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
