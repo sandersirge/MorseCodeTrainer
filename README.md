@@ -141,6 +141,14 @@ pip install -e .
 morse-trainer
 ```
 
+### Web Version
+
+The same exercises run in the browser from [`web/`](web/README.md):
+
+```bash
+python -m http.server 8000 --directory web
+```
+
 ## 🧪 Testing
 
 The tests cover models, controllers, services, utilities, resources, exceptions and the UI text catalog. Run them from the repository root.
@@ -208,6 +216,7 @@ MorseCodeTrainer/
 │       ├── services/         # Audio synthesis/playback, settings, saved progress, data
 │       ├── utils/            # Morse translator
 │       └── views/            # CustomTkinter screens, theme, window scaling
+├── web/                      # Browser version (static site, see web/README.md)
 └── tests/                    # pytest suite (mirrors the package layout)
 ```
 
