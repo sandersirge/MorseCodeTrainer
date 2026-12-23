@@ -10,7 +10,6 @@ from morsetrainer.views.theme import (
 	get_colors,
 	register_theme_callback,
 	set_appearance_mode,
-	toggle_appearance_mode,
 	unregister_theme_callback,
 )
 
@@ -103,24 +102,6 @@ class TestSetAppearanceMode:
 		unregister_theme_callback(cb)
 
 
-class TestToggleAppearanceMode:
-	def test_toggle_from_dark_to_light(self):
-		result = toggle_appearance_mode()
-		assert result == "light"
-		assert get_appearance_mode() == "light"
-
-	def test_toggle_from_light_to_dark(self):
-		set_appearance_mode("light")
-		result = toggle_appearance_mode()
-		assert result == "dark"
-		assert get_appearance_mode() == "dark"
-
-	def test_double_toggle_returns_to_original(self):
-		toggle_appearance_mode()
-		toggle_appearance_mode()
-		assert get_appearance_mode() == "dark"
-
-
 class TestGetColors:
 	def test_dark_returns_dark_theme(self):
 		assert get_colors() is DARK_THEME
@@ -128,12 +109,6 @@ class TestGetColors:
 	def test_light_returns_light_theme(self):
 		set_appearance_mode("light")
 		assert get_colors() is LIGHT_THEME
-
-	def test_returns_current_theme_after_toggle(self):
-		toggle_appearance_mode()
-		assert get_colors() is LIGHT_THEME
-		toggle_appearance_mode()
-		assert get_colors() is DARK_THEME
 
 
 class TestThemeCallbacks:

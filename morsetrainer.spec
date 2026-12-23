@@ -9,6 +9,9 @@ block_cipher = None
 PROJECT_ROOT = Path(SPECPATH)
 ICONS_PATH = PROJECT_ROOT / 'resources' / 'icons'
 
+sys.path.insert(0, str(PROJECT_ROOT / 'src'))
+from morsetrainer import __version__
+
 # Determine icon based on platform
 if sys.platform == 'win32':
     icon_file = str(ICONS_PATH / 'morsetrainer.ico')
@@ -86,8 +89,8 @@ if sys.platform == 'darwin':
         info_plist={
             'CFBundleName': 'Morse Code Trainer',
             'CFBundleDisplayName': 'Morse Code Trainer',
-            'CFBundleVersion': '1.0.0',
-            'CFBundleShortVersionString': '1.0.0',
+            'CFBundleVersion': __version__,
+            'CFBundleShortVersionString': __version__,
             'NSHighResolutionCapable': True,
         },
     )

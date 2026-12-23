@@ -90,18 +90,6 @@ def _load_flashcard_static_data() -> FlashcardStaticData:
 	)
 
 
-def load_letter_cards() -> tuple[CardPair, ...]:
-	return _load_flashcard_static_data().letter_cards
-
-
-def load_number_cards() -> tuple[CardPair, ...]:
-	return _load_flashcard_static_data().number_cards
-
-
-def load_symbol_cards() -> tuple[CardPair, ...]:
-	return _load_flashcard_static_data().symbol_cards
-
-
 def create_flashcard_resources() -> FlashcardResources:
 	static_data = _load_flashcard_static_data()
 	sessions = {
@@ -118,8 +106,5 @@ __all__ = [
 	"create_flashcard_resources",
 	"create_test_session",
 	"create_translation_resources",
-	"load_letter_cards",
-	"load_number_cards",
-	"load_symbol_cards",
 	"to_display_morse",
 ]

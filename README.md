@@ -2,7 +2,7 @@
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE.md)
-[![Tests](https://img.shields.io/badge/tests-847%20passing-brightgreen.svg)](#-testing)
+[![CI](https://github.com/sandersirge/MorseCodeTrainer/actions/workflows/ci.yml/badge.svg)](https://github.com/sandersirge/MorseCodeTrainer/actions/workflows/ci.yml)
 
 An interactive Morse code learning application built with Python and CustomTkinter. Learn Morse code with flashcards, Koch-method listening lessons, translation drills, a straight-key practice mode, free-form translation and timed tests. The UI is in Estonian.
 
@@ -58,7 +58,7 @@ Challenge yourself with randomized prompts, accuracy scoring, and detailed timin
 
 - Words and sentences
 - Backward navigation and answer persistence
-- Pause/resume functionality
+- A review of every answer afterwards
 
 ### 🔊 Audio Engine
 
@@ -143,7 +143,7 @@ morse-trainer
 
 ## 🧪 Testing
 
-The project includes **847 tests** covering models, controllers, services, utilities, resources, exceptions and the UI text catalog. Run them from the repository root.
+The tests cover models, controllers, services, utilities, resources, exceptions and the UI text catalog. Run them from the repository root.
 
 ### Run Tests
 
@@ -216,24 +216,24 @@ MorseCodeTrainer/
 The application follows an **MVC-style architecture**:
 
 - **Controllers** — Hold all domain logic, coordinate between models and views
-- **Models** — Immutable state objects using frozen dataclasses
+- **Models** — Exercise sessions, scoring and decoding, without any UI code
 - **Views** — Presentation-only CustomTkinter components
 - **Services** — Audio synthesis and caching, data providers, settings management
 
 ### Key Design Decisions
 
-- **Navigator Pattern**: A frozen `Navigator` dataclass provides named `Callable` fields for all routes. Views depend on `Navigator` instead of individual callbacks — adding a screen only requires a new field
+- **Navigator Pattern**: A frozen `Navigator` dataclass provides named `Callable` fields for all routes. Views depend on `Navigator` instead of individual callbacks — adding a screen doesn't change the existing views
 - **ViewStack Frame-Swap**: `ViewStack` registers a persistent `CTkFrame` per view. Navigation uses `pack_forget()`/`pack()` to swap visible frames — no widgets are destroyed on screen transitions
 - **Protocol-Based Decoupling**: Views annotate presenter parameters with `Protocol` types from `controllers/protocols.py`. Concrete presenters satisfy protocols implicitly — no inheritance required
 - **Dynamic Audio**: presenters expose the Morse to play; `AudioPlayer` renders it in memory with the shared `AudioSettings` and caches the sounds
 - **Generated exercise data**: exercises are stored as text only; their Morse is produced by the translator, so prompts and answers can't disagree
 - **Cross-platform window**: `views/window.py` opens the window at a size that fits the screen and scales every widget and font to it (rescaling on resize). It also handles HiDPI on Linux, sets the icon per OS (`.ico` on Windows, PNG elsewhere), and starts in the OS light/dark mode
 - **One place for UI text**: every user-facing string lives in `strings.py` and is looked up with `t("key")` (or `t("key", value=...)` for messages with values). A test checks that every key used in the code exists and gets the right values. To add a language, add a catalog with the same keys and call `set_language()` at startup
-- **Immutable State**: Models expose frozen dataclass states to prevent accidental mutation
+- **Immutable State**: Presenters hand views frozen dataclass snapshots, so a view can't change a session by accident
 - **Decoupled Audio**: pygame-ce integration is mocked in tests for CI stability
 - **Theme Tokens**: Centralized font/color constants in `views/theme.py`; all views call `get_colors()` at render time for correct light/dark theming
 - **Typed Exceptions**: `exceptions/` package provides an `ErrorCode` enum, Estonian user-facing messages, and a `get_user_message()` helper — no raw strings in error paths
-- **Separated Resource Concerns**: `resources/` split into `morse_data`, `audio_data`, and `exercise_data` modules
+- **Separated Resource Concerns**: `resources/` split into `morse_data`, `exercise_data` and `word_list` modules
 
 ## 🛠️ Development
 
@@ -318,11 +318,12 @@ pyinstaller morsetrainer.spec
 
 ### Automated Releases
 
-Push a version tag to trigger automatic builds:
+Set the new version in `src/morsetrainer/__init__.py` (packaging reads it from there), commit it, then
+push a matching tag to trigger automatic builds:
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.2.0
+git push origin v1.2.0
 ```
 
 GitHub Actions will build executables for all 5 platform/architecture combinations and create a release with:

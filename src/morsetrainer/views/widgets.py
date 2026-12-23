@@ -10,7 +10,6 @@ import customtkinter as ctk
 
 from .motion import Animation, animate, blend, tween_color
 from .theme import (
-	FONT_FAMILY_DEFAULT,
 	FONT_SIZE_4XL,
 	FONT_SIZE_LG,
 	FONT_SIZE_MD,
@@ -20,11 +19,6 @@ from .theme import (
 	get_colors,
 	resolve_font_family,
 )
-
-# ---------------------------------------------------------------------------
-# Shared styling tokens (deprecated - use theme.py constants)
-
-DEFAULT_FONT_FAMILY = FONT_FAMILY_DEFAULT
 
 
 @dataclass(frozen=True)
@@ -166,19 +160,6 @@ def add_focus_highlight(widget: ctk.CTkBaseClass, focus_color: str | None = None
 		pass
 
 
-def bind_escape_to_back(root: ctk.CTk, callback: Callable[[], None]) -> str:
-	"""Bind Escape key to a back/cancel action. Returns binding ID."""
-	return root.bind("<Escape>", lambda e: callback())
-
-
-def unbind_escape(root: ctk.CTk, binding_id: str) -> None:
-	"""Remove an Escape key binding."""
-	try:
-		root.unbind("<Escape>", binding_id)
-	except Exception:
-		pass
-
-
 # ---------------------------------------------------------------------------
 # Font utilities
 
@@ -212,11 +193,6 @@ def font_title() -> ctk.CTkFont:
 	return make_font(size=FONT_SIZE_4XL, weight="bold")
 
 
-def font_subtitle() -> ctk.CTkFont:
-	"""Subtitle font (size 20, bold)."""
-	return make_font(size=FONT_SIZE_LG, weight="bold")
-
-
 def font_body() -> ctk.CTkFont:
 	"""Standard body text font (size 18)."""
 	return make_font(size=FONT_SIZE_MD)
@@ -225,11 +201,6 @@ def font_body() -> ctk.CTkFont:
 def font_muted() -> ctk.CTkFont:
 	"""Smaller muted/hint text font (size 16)."""
 	return make_font(size=FONT_SIZE_SM)
-
-
-def font_button() -> ctk.CTkFont:
-	"""Button text font (size 18, bold)."""
-	return make_font(size=FONT_SIZE_MD, weight="bold")
 
 
 def font_button_large() -> ctk.CTkFont:
@@ -245,11 +216,6 @@ def font_callout() -> ctk.CTkFont:
 def font_mono(size: int = FONT_SIZE_4XL) -> ctk.CTkFont:
 	"""Bold monospace font for Morse display (best installed mono font)."""
 	return make_font(size=size, weight="bold", family=resolve_font_family("mono"))
-
-
-def font_timer() -> ctk.CTkFont:
-	"""Timer display font (size 24, bold monospace)."""
-	return font_mono(24)
 
 
 # ---------------------------------------------------------------------------
@@ -735,16 +701,11 @@ __all__ = [
 	# Keyboard navigation
 	"setup_keyboard_navigation",
 	"add_focus_highlight",
-	"bind_escape_to_back",
-	"unbind_escape",
 	# Font presets
 	"font_title",
-	"font_subtitle",
 	"font_body",
 	"font_muted",
-	"font_button",
 	"font_button_large",
 	"font_callout",
 	"font_mono",
-	"font_timer",
 ]

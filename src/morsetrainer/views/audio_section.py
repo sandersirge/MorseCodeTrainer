@@ -50,7 +50,6 @@ class AudioSection:
 		on_wpm_change: Callable[[int], None],
 		on_effective_wpm_change: Callable[[int], None],
 		on_pitch_change: Callable[[float], None],
-		on_home: Callable[[], None],
 		on_audio_error: Callable[[str], None],
 	) -> None:
 		self.root = root
@@ -62,7 +61,6 @@ class AudioSection:
 		self.on_wpm_change = on_wpm_change
 		self.on_effective_wpm_change = on_effective_wpm_change
 		self.on_pitch_change = on_pitch_change
-		self.on_home = on_home
 		self.on_audio_error = on_audio_error
 
 		_ac = get_colors()
@@ -359,10 +357,6 @@ class AudioSection:
 		if self._updating_sliders:
 			return
 		self.on_pitch_change(float(value))
-
-	def _handle_home(self) -> None:
-		self.stop_playback()
-		self.on_home()
 
 
 __all__ = ["AudioSection", "SliderBinding"]

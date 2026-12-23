@@ -83,10 +83,6 @@ class TestSummary:
 	def score_text(self) -> str:
 		return t("grade.score", points=self.total_points, max_points=self.max_points)
 
-	@property
-	def answered_non_empty(self) -> int:
-		return sum(1 for response in self.responses if response.given.strip())
-
 
 class TestSession:
 	"""Manages question order, scoring, and summaries for the timed test."""

@@ -82,7 +82,6 @@ class TranslationSandboxView:
 			on_wpm_change=self._handle_wpm_change,
 			on_effective_wpm_change=self._handle_effective_wpm_change,
 			on_pitch_change=self._handle_pitch_change,
-			on_home=self._go_home,
 			on_audio_error=self._show_error,
 		)
 		self.audio_section.container.grid(row=0, column=1, sticky="nsew", padx=(12, 0))

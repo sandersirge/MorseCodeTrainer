@@ -112,13 +112,6 @@ def system_appearance_mode() -> str:
 		return "dark"
 
 
-def toggle_appearance_mode() -> str:
-	"""Toggle between light and dark mode. Returns the new mode."""
-	new_mode = "light" if _current_mode == "dark" else "dark"
-	set_appearance_mode(new_mode)
-	return new_mode
-
-
 def register_theme_callback(callback: Callable[[], None]) -> None:
 	"""Register a callback to be notified when theme changes."""
 	if callback not in _theme_change_callbacks:

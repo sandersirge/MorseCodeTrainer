@@ -2,7 +2,7 @@
 
 from types import MappingProxyType
 
-from morsetrainer.model.flashcard_session import FlashcardSession
+from morsetrainer.model.flashcard_session import Flashcard, FlashcardSession
 from morsetrainer.model.test_session import TestSession, is_morse
 from morsetrainer.model.translation_session import TranslationSession
 from morsetrainer.services.data_provider import (
@@ -11,9 +11,6 @@ from morsetrainer.services.data_provider import (
 	create_flashcard_resources,
 	create_test_session,
 	create_translation_resources,
-	load_letter_cards,
-	load_number_cards,
-	load_symbol_cards,
 )
 from morsetrainer.utils.morse_translator import (
 	convert_morse_to_text,
@@ -81,51 +78,12 @@ class TestCreateFlashcardResources:
 		for session in resources.sessions.values():
 			assert isinstance(session, FlashcardSession)
 
-	def test_letters_include_z_caron(self):
-		assert ("Ž ž", "--..-") in load_letter_cards()
-
-
-class TestLoadLetterCards:
-	"""Tests for load_letter_cards function."""
-
-	def test_returns_tuple(self):
-		cards = load_letter_cards()
-		assert isinstance(cards, tuple)
-
-	def test_cards_are_tuples(self):
-		cards = load_letter_cards()
-		for card in cards:
-			assert isinstance(card, tuple)
-			assert len(card) == 2
-
-	def test_has_expected_count(self):
-		cards = load_letter_cards()
-		# Should have Estonian alphabet letters
-		assert len(cards) >= 26
-
-
-class TestLoadNumberCards:
-	"""Tests for load_number_cards function."""
-
-	def test_returns_tuple(self):
-		cards = load_number_cards()
-		assert isinstance(cards, tuple)
-
-	def test_has_10_digits(self):
-		cards = load_number_cards()
-		assert len(cards) == 10
-
-
-class TestLoadSymbolCards:
-	"""Tests for load_symbol_cards function."""
-
-	def test_returns_tuple(self):
-		cards = load_symbol_cards()
-		assert isinstance(cards, tuple)
-
-	def test_has_symbols(self):
-		cards = load_symbol_cards()
-		assert len(cards) > 0
+	def test_decks_have_every_character(self):
+		sessions = create_flashcard_resources().sessions
+		assert sessions["tähed"].total == 31  # A-Z and Ä Ö Ü Š Ž
+		assert sessions["numbrid"].total == 10
+		assert sessions["märgid"].total == 18
+		assert Flashcard("Ž ž", "--..-") in sessions["tähed"].cards
 
 
 class TestExerciseMorseIsGenerated:
@@ -155,18 +113,3 @@ class TestExerciseMorseIsGenerated:
 			for line in morse.split("\n"):
 				assert line == line.strip()
 				assert len(line) <= 44 or "   " not in line
-
-
-class TestLruCaching:
-	"""Tests for lru_cache behavior on static data."""
-
-	def test_repeated_calls_return_same_data(self):
-		cards1 = load_letter_cards()
-		cards2 = load_letter_cards()
-		assert cards1 is cards2  # Same object due to caching
-
-	def test_resources_share_cached_data(self):
-		# Multiple resource creations should use the same cached static data
-		symbols1 = load_symbol_cards()
-		symbols2 = load_symbol_cards()
-		assert symbols1 is symbols2

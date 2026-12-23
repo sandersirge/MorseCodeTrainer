@@ -123,19 +123,3 @@ class TestFlashcardSessionProgress:
 	def test_progress_single_card(self):
 		session = FlashcardSession([Flashcard(front="A", back=".-")])
 		assert session.progress_percentage() == 0.0
-
-
-class TestFlashcardSessionAddCards:
-	"""Tests for adding cards to a session."""
-
-	def test_add_cards_as_tuples(self, empty_flashcard_session):
-		empty_flashcard_session.add_cards([("X", "-..-"), ("Y", "-.--")])
-		assert empty_flashcard_session.total == 2
-
-	def test_add_cards_as_flashcards(self, empty_flashcard_session):
-		empty_flashcard_session.add_cards([Flashcard("X", "-..-")])
-		assert empty_flashcard_session.total == 1
-
-	def test_add_cards_to_existing(self, flashcard_session):
-		flashcard_session.add_cards([("D", "-..")])
-		assert flashcard_session.total == 4

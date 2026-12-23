@@ -6,7 +6,6 @@ import pytest
 
 from morsetrainer.exceptions.base import (
 	ErrorCode,
-	ErrorMessage,
 	MorseTrainerError,
 	get_user_message,
 )
@@ -43,18 +42,6 @@ class TestErrorCode:
 	def test_all_codes_are_unique(self) -> None:
 		values = [code.value for code in ErrorCode]
 		assert len(values) == len(set(values))
-
-
-class TestErrorMessage:
-	def test_fields_stored(self) -> None:
-		msg = ErrorMessage(technical="tech detail", user_facing="user detail")
-		assert msg.technical == "tech detail"
-		assert msg.user_facing == "user detail"
-
-	def test_frozen(self) -> None:
-		msg = ErrorMessage(technical="t", user_facing="u")
-		with pytest.raises(Exception):
-			msg.technical = "changed"  # type: ignore[misc]
 
 
 class TestMorseTrainerError:
