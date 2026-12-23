@@ -7,6 +7,8 @@ import { home, learnHub, practiceHub } from "./screens/home.js";
 import { introduction } from "./screens/introduction.js";
 import { keyer } from "./screens/keyer.js";
 import { koch } from "./screens/koch.js";
+import { practice } from "./screens/practice.js";
+import { progressOverview } from "./screens/progress.js";
 import { sandbox } from "./screens/sandbox.js";
 import { timedTest } from "./screens/timedTest.js";
 import { translation } from "./screens/translation.js";
@@ -19,6 +21,8 @@ import { applySavedTheme } from "./theme.js";
  */
 const SCREENS = {
 	"#/": home,
+	"#/tanane": practice,
+	"#/edenemine": progressOverview,
 	"#/tutvustus": introduction,
 	"#/ope": learnHub,
 	"#/ope/kaardid": flashcards,

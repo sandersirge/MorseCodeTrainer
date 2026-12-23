@@ -145,6 +145,36 @@ export const STRINGS = {
 	"koch.play_again": "Kuula uuesti",
 	"koch.start_hint": "Vajuta „Uus harjutus“, kuula ja kirjuta kuuldu üles.",
 	"koch.title": "Kuulamine (Kochi meetod)",
+	"practice.again": "Harjuta veel",
+	"practice.card_done": "Tänane harjutus on tehtud. Tubli!",
+	"practice.card_new": "Alusta esimeste märkidega. Aega kulub viis minutit.",
+	"practice.card_todo": "Viis minutit märke, mis vajavad kõige rohkem harjutamist.",
+	"practice.done_title": "Tänane harjutus on tehtud!",
+	"practice.dont_know": "Ei tea",
+	"practice.entry": "Sinu vastus",
+	"practice.listen": "Mis märki kuuled?",
+	"practice.missed": "Neid märke tasub veel korrata:",
+	"practice.no_misses": "Ühtegi viga! Suurepärane.",
+	"practice.read": "Mis märk see on?",
+	"practice.right_answers": "õigeid vastuseid",
+	"practice.start": "Harjuta",
+	"practice.stopped_title": "Harjutus lõpetatud",
+	"practice.streak": "{days} päeva järjest",
+	"practice.streak_one": "1 päev järjest",
+	"practice.time_left": "Aega jäänud {time}",
+	"practice.title": "Tänane harjutus",
+	"practice.write": "Kirjuta see märk punktide ja kriipsudega (. ja -)",
+	"practice.wrong": "Õige vastus: {char}   {morse}",
+	"progress.detail": "{char}: õigeid {correct}, valesid {wrong}",
+	"progress.hint": "Vali märk, et näha selle tulemusi.",
+	"progress.known": "Selge",
+	"progress.known_total": "selged märgid",
+	"progress.learning": "Vajab harjutamist",
+	"progress.new": "Alustamata",
+	"progress.not_practised": "{char}: veel harjutamata",
+	"progress.streak": "päeva järjest harjutatud",
+	"progress.subtitle": "Kõik märgid ja see, kui hästi sa neid juba tunned.",
+	"progress.title": "Edenemine",
 	"review.correct": "Õige! Punkte: {points}\n\nÕige vastus:\n{expected}",
 	"review.labivaatus": "Ülevaade",
 	"review.labivaatus_lopetatud": "Ülevaade lõpetatud",
@@ -803,6 +833,14 @@ export const TIMELINE_UNITS = {
 	"gap": 1,
 	"letter_gap": 3,
 	"word_gap": 7
+};
+
+export const PRACTICE = {
+	"sessionSeconds": 300,
+	"maxQuestionSeconds": 20,
+	"focusCount": 8,
+	"minFocusCount": 5,
+	"knownWeakness": 0.15
 };
 
 export const AUDIO_LIMITS = {

@@ -1,4 +1,4 @@
-"""Saved training progress: per-character results, Koch level and audio settings.
+"""Saved training progress: per-character results, Koch level, practice days and audio settings.
 
 Stored as JSON in the user's data folder, so it survives restarts and app
 updates:
@@ -15,6 +15,7 @@ import logging
 import os
 import sys
 from dataclasses import asdict, dataclass
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -42,6 +43,14 @@ def _count(value: Any) -> int:
 	return value if isinstance(value, int) and value > 0 else 0
 
 
+def _date(value: Any) -> date | None:
+	"""A saved day, or None if it is missing or damaged."""
+	try:
+		return date.fromisoformat(value)
+	except (TypeError, ValueError):
+		return None
+
+
 @dataclass
 class CharStats:
 	correct: int = 0
@@ -67,6 +76,8 @@ class ProgressStore:
 		self._autosave = autosave
 		self._chars: dict[str, CharStats] = {}
 		self._koch_level = 2
+		self._last_practice: date | None = None
+		self._practice_streak = 0
 		self._audio: dict[str, float] | None = None
 		self._load()
 
@@ -122,6 +133,23 @@ class ProgressStore:
 		self._koch_level = max(2, level)
 		self._save()
 
+	# Daily practice ---------------------------------------------------------
+
+	def practised_on(self, day: date) -> bool:
+		return self._last_practice == day
+
+	def practice_streak(self, today: date) -> int:
+		"""Days in a row; still counts until the end of the day after the last practice."""
+		if self._last_practice in (today, today - timedelta(days=1)):
+			return self._practice_streak
+		return 0
+
+	def add_practice_day(self, today: date) -> None:
+		if not self.practised_on(today):
+			self._practice_streak = self.practice_streak(today) + 1
+			self._last_practice = today
+			self._save()
+
 	# Audio settings ---------------------------------------------------------
 
 	def audio_settings(self) -> AudioSettings | None:
@@ -139,6 +167,8 @@ class ProgressStore:
 	def reset(self) -> None:
 		self._chars.clear()
 		self._koch_level = 2
+		self._last_practice = None
+		self._practice_streak = 0
 		self._save()
 
 	# Persistence --------------------------------------------------------------
@@ -163,6 +193,10 @@ class ProgressStore:
 				stats.correct += _count(saved.get("correct"))
 				stats.wrong += _count(saved.get("wrong"))
 		self._koch_level = max(2, _count(data.get("koch_level")))
+		practice = data.get("practice")
+		if isinstance(practice, dict):
+			self._last_practice = _date(practice.get("last_day"))
+			self._practice_streak = _count(practice.get("streak")) if self._last_practice else 0
 		audio = data.get("audio")
 		self._audio = audio if isinstance(audio, dict) else None
 
@@ -173,6 +207,10 @@ class ProgressStore:
 			"version": _FILE_VERSION,
 			"koch_level": self._koch_level,
 			"characters": {c: asdict(s) for c, s in sorted(self._chars.items())},
+			"practice": {
+				"last_day": self._last_practice.isoformat() if self._last_practice else None,
+				"streak": self._practice_streak,
+			},
 			"audio": self._audio,
 		}
 		try:

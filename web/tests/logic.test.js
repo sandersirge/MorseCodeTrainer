@@ -5,6 +5,7 @@ import { renderWav } from "../js/audio.js";
 import { STRINGS, WORDS } from "../js/data.js";
 import { KeyerDecoder } from "../js/keyer.js";
 import { MorseError, comparable, morseToText, textToMorse } from "../js/morse.js";
+import { PracticeSession } from "../js/practice.js";
 import { Progress } from "../js/progress.js";
 import { t } from "../js/strings.js";
 import { TestSession, gradeFor } from "../js/testSession.js";
@@ -175,4 +176,52 @@ test("WAV header matches its contents", () => {
 	let peak = 0;
 	for (let i = 44; i < view.byteLength; i += 2) peak = Math.max(peak, view.getInt16(i, true));
 	assert.ok(peak > 16000 && peak <= 16384);
+});
+
+test("practice: answers are saved once and characters don't repeat", () => {
+	const progress = new Progress(null);
+	const session = new PracticeSession(progress, { withSound: false });
+	let previous = null;
+	for (let i = 0; i < 50; i++) {
+		const { kind, char, morse } = session.ask(0);
+		assert.notEqual(kind, "listen");
+		assert.notEqual(char, previous);
+		previous = char;
+		session.answer(kind === "write" ? morse : char.toLowerCase());
+		session.answer("wrong again");
+		assert.equal(session.result, true);
+	}
+	const first = session.ask(0).char;
+	const before = progress.stats(first).wrong;
+	session.answer("");
+	assert.equal(progress.stats(first).wrong, before + 1);
+	assert.deepEqual([session.answered, session.correct, session.missed], [51, 50, [first]]);
+});
+
+test("practice: only active time counts, and a full session counts the day", () => {
+	const progress = new Progress(memoryStorage());
+	const session = new PracticeSession(progress);
+	const today = new Date(2026, 11, 23);
+	let now = 0;
+	session.ask(now);
+	assert.equal(session.remaining(5), 295);
+	assert.equal(session.remaining(9999), 280); // a long pause costs 20 seconds
+	while (session.ask((now += 1000), today));
+	assert.equal(now, 15000);
+	assert.ok(session.completed);
+	assert.equal(progress.practiceStreak(today), 1);
+});
+
+test("practice streak grows daily and survives a reload and a damaged file", () => {
+	const storage = memoryStorage();
+	const progress = new Progress(storage);
+	const day = (number) => new Date(2026, 11, number);
+	for (const number of [30, 30, 31, 32]) progress.addPracticeDay(day(number)); // 32 = 1 January
+	const reloaded = new Progress(storage);
+	assert.equal(reloaded.practiceStreak(day(32)), 3);
+	assert.equal(reloaded.practiceStreak(day(33)), 3); // not practised yet today
+	assert.equal(reloaded.practiceStreak(day(34)), 0);
+	assert.ok(reloaded.practisedOn(day(32)));
+	const damaged = new Progress(memoryStorage('{"practice": {"last_day": 5, "streak": 9}}'));
+	assert.deepEqual(damaged.practice, { last_day: null, streak: 0 });
 });

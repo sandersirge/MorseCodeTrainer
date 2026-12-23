@@ -1,5 +1,5 @@
 /**
- * Saved progress: per-character results, Koch level and audio settings.
+ * Saved progress: per-character results, Koch level, practice days and audio settings.
  *
  * Kept in the browser's localStorage in the same JSON layout as the desktop
  * app's progress.json. Every field is checked when loading, so damaged data
@@ -33,6 +33,13 @@ export function cleanAudioSettings(raw) {
 	};
 }
 
+/** Local calendar day as "2026-12-23", `offset` days away. */
+function dayKey(date, offset = 0) {
+	const day = new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset);
+	const pad = (number) => String(number).padStart(2, "0");
+	return `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
+}
+
 export class Progress {
 	/** `storage` is anything with getItem/setItem; null keeps progress in memory only. */
 	constructor(storage) {
@@ -45,6 +52,10 @@ export class Progress {
 		this.kochLevel = Number.isInteger(data.koch_level)
 			? clamp(data.koch_level, MIN_KOCH_LEVEL, KOCH_ORDER.length)
 			: MIN_KOCH_LEVEL;
+		const lastDay = data.practice?.last_day;
+		this.practice = /^\d{4}-\d\d-\d\d$/.test(lastDay)
+			? { last_day: lastDay, streak: count(data.practice.streak) }
+			: { last_day: null, streak: 0 };
 		this.audio = cleanAudioSettings(data.audio);
 	}
 
@@ -73,6 +84,30 @@ export class Progress {
 		return confidence * (wrong / attempts) + (1 - confidence) * UNSEEN_WEAKNESS;
 	}
 
+	/** The `limit` weakest of `chars` that have been practised, the worst first. */
+	weakest(chars, limit) {
+		return chars
+			.filter((char) => this.chars.has(comparable(char)))
+			.sort((a, b) => this.weakness(b) - this.weakness(a))
+			.slice(0, limit);
+	}
+
+	practisedOn(day) {
+		return this.practice.last_day === dayKey(day);
+	}
+
+	/** Days in a row; still counts until the end of the day after the last practice. */
+	practiceStreak(today) {
+		const { last_day: lastDay, streak } = this.practice;
+		return [dayKey(today), dayKey(today, -1)].includes(lastDay) ? streak : 0;
+	}
+
+	addPracticeDay(today) {
+		if (this.practisedOn(today)) return;
+		this.practice = { last_day: dayKey(today), streak: this.practiceStreak(today) + 1 };
+		this.#save();
+	}
+
 	setKochLevel(level) {
 		this.kochLevel = clamp(level, MIN_KOCH_LEVEL, KOCH_ORDER.length);
 		this.#save();
@@ -97,6 +132,7 @@ export class Progress {
 			version: 1,
 			koch_level: this.kochLevel,
 			characters: Object.fromEntries(this.chars),
+			practice: this.practice,
 			audio: this.audio,
 		};
 		try {

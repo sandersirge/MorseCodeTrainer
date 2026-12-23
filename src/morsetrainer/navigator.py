@@ -27,3 +27,6 @@ class Navigator:
 	# Two-level home menu: Õpe (flashcards, Koch) and Harjutused (translation, keyer)
 	learn_hub: Callable[[], None] = lambda: None
 	practice_hub: Callable[[], None] = lambda: None
+	# Daily practice and the per-character overview
+	practice: Callable[[], None] = lambda: None
+	progress: Callable[[], None] = lambda: None

@@ -24,6 +24,8 @@ FIXTURES_FILE = WEB_DIR / "tests" / "fixtures.json"
 
 sys.path.insert(0, str(WEB_DIR.parent / "src"))
 
+from morsetrainer.controllers.practice_controller import PracticePresenter
+from morsetrainer.model import practice
 from morsetrainer.model.test_session import score_answer
 from morsetrainer.model.timeline import UNITS, build_timeline
 from morsetrainer.model.training import KOCH_ORDER, KOCH_PASS_ACCURACY, score_copy
@@ -32,6 +34,7 @@ from morsetrainer.resources.word_list import WORDS_ET
 from morsetrainer.services import audio_settings
 from morsetrainer.services.audio_settings import AudioSettings
 from morsetrainer.services.morse_audio import morse_events
+from morsetrainer.services.progress_store import ProgressStore
 from morsetrainer.strings import ET
 from morsetrainer.utils.morse_translator import (
 	convert_morse_to_text,
@@ -57,6 +60,13 @@ def render_data() -> str:
 		],
 		"WORDS": WORDS_ET,
 		"TIMELINE_UNITS": UNITS,
+		"PRACTICE": {
+			"sessionSeconds": practice.SESSION_SECONDS,
+			"maxQuestionSeconds": practice.MAX_QUESTION_SECONDS,
+			"focusCount": practice.FOCUS_COUNT,
+			"minFocusCount": practice.MIN_FOCUS_COUNT,
+			"knownWeakness": practice.KNOWN_WEAKNESS,
+		},
 		"AUDIO_LIMITS": {
 			"minWpm": audio_settings.MIN_WPM,
 			"maxWpm": audio_settings.MAX_WPM,
@@ -75,6 +85,23 @@ def render_data() -> str:
 		body = json.dumps(value, ensure_ascii=False, indent="\t")
 		lines.append(f"export const {name} = {body};\n")
 	return "\n".join(lines)
+
+
+def _practice_case(counts: dict[str, tuple[int, int]]) -> dict:
+	"""Which characters are practised, and what the overview shows, for these results."""
+	store = ProgressStore(Path("unused"), autosave=False)
+	store.record_many(counts)
+	overview = PracticePresenter(store).overview()
+	return {
+		"results": counts,
+		"focus": practice.focus_characters(
+			store.weakest(list(practice.ALL_CHARACTERS), practice.FOCUS_COUNT)
+		),
+		"weakest": overview.weakest,
+		"known": overview.known,
+		"accuracy": overview.accuracy,
+		"characters": [[item.char, item.morse, item.status] for item in overview.characters],
+	}
 
 
 def render_fixtures() -> str:
@@ -100,7 +127,14 @@ def render_fixtures() -> str:
 		("sõna õö", "SÖNA öö"),
 	]
 	speeds = [(20, 20), (20, 15), (25, 5), (5, 5), (40, 12)]
+	# (correct, wrong) per character: nobody's, a beginner's and an experienced user's results
+	results = [
+		{},
+		{"K": (3, 1), "M": (9, 0), "Ö": (0, 2)},
+		{char: (index, 40 - index) for index, char in enumerate("ETAOINSHRDLU5?")},
+	]
 	data = {
+		"practice": [_practice_case(counts) for counts in results],
 		"encode": [[text, convert_text_to_morse(text)] for text in texts],
 		"decode": [[m, convert_morse_to_text(m), normalize_morse(m)] for m in morse_inputs],
 		"score_answer": [

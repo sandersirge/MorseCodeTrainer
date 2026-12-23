@@ -1,8 +1,10 @@
-/** Home menu and the two "choose one" hubs. */
+/** Home menu with the daily practice card, and the two "choose one" hubs. */
 
+import { overview } from "../practice.js";
 import { t } from "../strings.js";
 import { currentTheme, setTheme } from "../theme.js";
 import { button, h, page, segmented } from "../ui.js";
+import { streakText } from "./practice.js";
 
 const goTo = (route) => () => (location.hash = route);
 const BACK_HOME = [t("common.tagasi_avalehele"), "#/"];
@@ -25,6 +27,7 @@ export function home({ show, progress }) {
 			subtitle: t("home.programm_morsekoodi_oppimiseks_harjutamiseks"),
 			narrow: true,
 			body: [
+				practiceCard(progress),
 				h(
 					"nav",
 					{ class: "menu" },
@@ -40,6 +43,38 @@ export function home({ show, progress }) {
 				segmented(themes, currentTheme(), (theme) => setTheme(theme, progress.storage)),
 			],
 		}),
+	);
+}
+
+/** Today's practice, the weakest characters and the way to the overview. */
+function practiceCard(progress) {
+	const { weakest, accuracy, streak, doneToday } = overview(progress);
+	const todo = accuracy === null ? "practice.card_new" : "practice.card_todo";
+	return h(
+		"section",
+		{ class: doneToday ? "panel practice-card done" : "panel practice-card" },
+		h(
+			"div",
+			{},
+			h(
+				"h2",
+				{},
+				t("practice.title"),
+				...(streak ? [" ", h("span", { class: "success small" }, streakText(streak))] : []),
+			),
+			h("p", { class: "muted small" }, t(doneToday ? "practice.card_done" : todo)),
+			...(weakest.length ? [h("p", { class: "characters" }, weakest.join(" "))] : []),
+		),
+		h(
+			"div",
+			{ class: "stack" },
+			button(
+				t(doneToday ? "practice.again" : "practice.start"),
+				goTo("#/tanane"),
+				doneToday ? "secondary" : "positive",
+			),
+			button(t("progress.title"), goTo("#/edenemine")),
+		),
 	);
 }
 

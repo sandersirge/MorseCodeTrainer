@@ -14,7 +14,8 @@ export function weightedOrder(items, weight, random = Math.random) {
 		.map(({ item }) => item);
 }
 
-function weightedPick(items, weights, random) {
+/** One random item; heavier ones are more likely. */
+export function weightedPick(items, weights, random) {
 	let rest = random() * weights.reduce((sum, weight) => sum + weight, 0);
 	const index = weights.findIndex((weight) => (rest -= weight) < 0);
 	return items[index === -1 ? items.length - 1 : index];

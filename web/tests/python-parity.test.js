@@ -6,6 +6,8 @@ import test from "node:test";
 
 import { morseEvents } from "../js/audio.js";
 import { morseToText, normalizeMorse, textToMorse } from "../js/morse.js";
+import { overview, focusCharacters, ALL_CHARACTERS } from "../js/practice.js";
+import { Progress } from "../js/progress.js";
 import { scoreAnswer, scoreCopy } from "../js/scoring.js";
 import { buildTimeline } from "../js/timeline.js";
 
@@ -48,5 +50,19 @@ test("timeline segments", () => {
 	for (const [morse, segments] of fixtures.timeline) {
 		const actual = buildTimeline(morse).map(({ kind, start, end, letter }) => [kind, start, end, letter]);
 		assert.deepEqual(actual, segments);
+	}
+});
+
+test("practice characters and progress overview", () => {
+	for (const { results, focus, weakest, known, accuracy, characters } of fixtures.practice) {
+		const progress = new Progress(null);
+		progress.record(results);
+		const actual = overview(progress);
+		assert.deepEqual(focusCharacters(progress.weakest(ALL_CHARACTERS, 8)), focus);
+		assert.deepEqual([actual.weakest, actual.known, actual.accuracy], [weakest, known, accuracy]);
+		assert.deepEqual(
+			actual.characters.map(({ char, morse, status }) => [char, morse, status]),
+			characters,
+		);
 	}
 });

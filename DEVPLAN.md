@@ -88,7 +88,7 @@
 ## Near-Term Priorities
 
 - Listening questions in the timed test ("hear it, type it")
-- A progress screen: per-character accuracy, weakest characters, reset button
+- A reset button on the progress screen
 - Multi-language support (see below)
 
 ## Architecture & Modularity Improvements
