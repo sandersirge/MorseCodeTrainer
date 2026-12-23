@@ -50,4 +50,3 @@ node --test
 ## Differences from the desktop app
 
 - Progress is separate, and saving audio downloads a file instead of writing to Documents
-- Morse prompts show a faint `/` between words, so wrapped lines stay readable on narrow screens

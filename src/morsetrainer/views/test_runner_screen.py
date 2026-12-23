@@ -237,13 +237,14 @@ class TestRunnerScreen:
 		self._question_frame = make_frame(page.body, fg_color=colors.section_bg, corner_radius=24)
 		self._question_frame.grid(row=0, column=0, sticky="nsew", pady=(8, 16))
 		self.question_label = make_label(
-			self._question_frame, "", font=self._question_font, wraplength=900
+			self._question_frame, "", font=self._question_font, wraplength=1200
 		)
 		self.question_label.place(relx=0.5, rely=0.5, anchor="center")
 		self.answer_entry = make_entry(
 			page.body,
 			font=self._question_font,
 			width=720,
+			height=60,
 			corner_radius=12,
 			placeholder_text=t("test.sisesta_vastus_siia"),
 		)

@@ -14,6 +14,7 @@ from .motion import Animation, blend, tween_color
 from .theme import get_colors
 from .widgets import (
 	accent_color,
+	attach_border_hover,
 	font_body,
 	font_mono,
 	font_muted,
@@ -43,6 +44,7 @@ class KeyerView:
 		self._target_font = font_mono(40)
 		self._mono_font = font_mono(26)
 		self._pad_label: ctk.CTkLabel | None = None
+		self._pad_hovered = lambda: False
 		self._pad_fade: Animation | None = None
 		self._labels: dict[str, ctk.CTkLabel] = {}
 		self._pad: ctk.CTkFrame | None = None
@@ -98,6 +100,7 @@ class KeyerView:
 			widget.bind("<ButtonPress-1>", self._on_press)
 			widget.bind("<ButtonRelease-1>", self._on_release)
 			widget.configure(cursor="hand2")
+		self._pad_hovered = attach_border_hover(self._pad, self._pad_label)
 
 		sent = make_frame(body)
 		sent.grid(row=2, column=0, pady=(0, 4))
@@ -184,8 +187,9 @@ class KeyerView:
 		colors = get_colors()
 		lit = blend(colors.section_bg, accent_color(), 0.28)
 		start, end = (colors.section_bg, lit) if active else (lit, colors.section_bg)
+		border = accent_color() if active or self._pad_hovered() else colors.card_border
 		try:
-			self._pad.configure(border_color=accent_color() if active else colors.card_border)
+			self._pad.configure(border_color=border)
 			self._pad_fade = tween_color(self._pad, "fg_color", start, end, 60, self._pad_fade)
 			self._pad_label.configure(fg_color=end if not active else lit)
 		except TclError:

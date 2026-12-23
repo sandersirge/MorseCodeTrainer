@@ -95,7 +95,7 @@ export function feedbackLine() {
 	const show = (text, isGood = null) => {
 		node.classList.remove("success", "error", "muted");
 		node.classList.add({ true: "success", false: "error" }[isGood] ?? "muted");
-		node.textContent = text;
+		node.replaceChildren(h("span", { class: "fade-in" }, text));
 	};
 	return { node, show };
 }

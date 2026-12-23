@@ -134,6 +134,7 @@ function audioSliders(progress, onChange) {
 		});
 		const render = () => {
 			input.value = progress.audio[key];
+			input.style.setProperty("--fill", `${((input.value - min) / (max - min)) * 100}%`);
 			value.textContent = format(progress.audio[key]);
 		};
 		const label = h(

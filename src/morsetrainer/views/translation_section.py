@@ -19,10 +19,8 @@ from .widgets import (
 	make_font,
 	make_frame,
 	make_label,
+	make_segmented,
 )
-
-# Accent colours used only within this component
-_BUTTON_SEGMENT_HOVER = "#1d4ed8"
 
 
 class TranslationSection:
@@ -94,19 +92,12 @@ class TranslationSection:
 			justify="left",
 		).grid(row=0, column=0, pady=(0, 12))
 
-		_sc = get_colors()
-		self.mode_selector = ctk.CTkSegmentedButton(
+		self.mode_selector = make_segmented(
 			mode_card,
-			values=list(self._label_to_mode.keys()),
+			list(self._label_to_mode),
 			command=self._handle_mode_change,
 			variable=self._mode_value_var,
 			font=self._button_font,
-			fg_color=_sc.entry_bg,
-			selected_color=_sc.focus_ring,
-			selected_hover_color=_BUTTON_SEGMENT_HOVER,
-			unselected_color=_sc.entry_bg,
-			unselected_hover_color=_sc.entry_border,
-			text_color=_sc.text_primary,
 		)
 		self.mode_selector.grid(row=1, column=0, sticky="ew")
 
@@ -125,8 +116,8 @@ class TranslationSection:
 			corner_radius=12,
 			height=160,
 			fg_color=_tc.entry_bg,
-			border_width=1,
-			border_color=_tc.card_border,
+			border_width=2,
+			border_color=_tc.entry_border,
 		)
 		self.input_text.grid(row=1, column=0, sticky="nsew", pady=(12, 0))
 		self.input_text.configure(wrap="word")
@@ -173,8 +164,8 @@ class TranslationSection:
 			corner_radius=12,
 			height=160,
 			fg_color=_oc.entry_bg,
-			border_width=1,
-			border_color=_oc.card_border,
+			border_width=2,
+			border_color=_oc.entry_border,
 		)
 		self.output_text.grid(row=1, column=0, sticky="nsew", pady=(12, 0))
 		self.output_text.configure(wrap="word")

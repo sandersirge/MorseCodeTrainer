@@ -90,7 +90,7 @@ class TestReviewScreen:
 		question_box = make_frame(page.body, fg_color=colors.section_bg, corner_radius=20)
 		question_box.grid(row=0, column=0, sticky="nsew", pady=(8, 12))
 		self.review_question_label = make_label(
-			question_box, "", font=self._question_font, wraplength=900
+			question_box, "", font=self._question_font, wraplength=1200
 		)
 		self.review_question_label.place(relx=0.5, rely=0.5, anchor="center")
 
@@ -148,7 +148,7 @@ class TestReviewScreen:
 		answer_text = t("review.your_answer", answer=response.given or "—")
 
 		points = response.score
-		correct_text = response.expected
+		correct_text = pretty_morse(response.expected)
 		if points == 0:
 			feedback = t("review.wrong", points=points, expected=correct_text)
 		elif points == 0.5:

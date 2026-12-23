@@ -15,15 +15,13 @@ from .theme import get_colors
 from .widgets import (
 	font_button_large,
 	font_callout,
+	get_button_style,
 	make_button,
 	make_card,
 	make_font,
 	make_frame,
 	make_label,
 )
-
-# Progress bar accent — fixed blue regardless of theme
-_SLIDER_PROGRESS_COLOR = "#2563eb"
 
 
 @dataclass
@@ -247,6 +245,7 @@ class AudioSection:
 			text_color=get_colors().text_muted,
 			justify="center",
 		).grid(row=0, column=0, pady=(0, 12))
+		primary = get_button_style("primary")
 		slider = ctk.CTkSlider(
 			column_frame,
 			from_=from_value,
@@ -254,8 +253,10 @@ class AudioSection:
 			number_of_steps=number_of_steps,
 			command=command,
 			orientation="vertical",
-			fg_color=get_colors().card_border,
-			progress_color=_SLIDER_PROGRESS_COLOR,
+			fg_color=get_colors().entry_border,
+			progress_color=primary.fg_color,
+			button_color=primary.fg_color,
+			button_hover_color=primary.hover_color,
 		)
 		slider.grid(row=1, column=0, sticky="ns", pady=6)
 

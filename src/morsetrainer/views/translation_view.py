@@ -21,6 +21,7 @@ from .widgets import (
 	make_label,
 	make_page,
 	make_progress_bar,
+	make_segmented,
 	pretty_morse,
 	spread_rows,
 )
@@ -92,9 +93,9 @@ class TranslationView:
 			t("translation.source_fixed"): "fixed",
 			t("translation.source_random"): "random",
 		}
-		source_toggle = ctk.CTkSegmentedButton(
+		source_toggle = make_segmented(
 			page.body,
-			values=list(sources),
+			list(sources),
 			command=lambda label: self.presenter.set_source(sources[label]),
 			font=font_body(),
 			height=40,
@@ -183,7 +184,7 @@ class TranslationView:
 		self._prompt_block = make_frame(body, fg_color=colors.section_bg, corner_radius=24)
 		self._prompt_block.grid(row=0, column=0, sticky="nsew", pady=(8, 16))
 		self.prompt_label = make_label(
-			self._prompt_block, state.prompt, font=self._prompt_font_medium, wraplength=900
+			self._prompt_block, state.prompt, font=self._prompt_font_medium, wraplength=1200
 		)
 		self.prompt_label.place(relx=0.5, rely=0.5, anchor="center")
 

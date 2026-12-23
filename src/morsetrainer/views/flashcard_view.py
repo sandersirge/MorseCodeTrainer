@@ -13,6 +13,7 @@ from ..strings import t
 from .motion import Animation, tween_color
 from .theme import get_colors
 from .widgets import (
+	attach_border_hover,
 	font_body,
 	font_mono,
 	footer_group,
@@ -144,7 +145,13 @@ class FlashcardView:
 
 		# Card face takes all the height; rating row sits right under it.
 		page.body.grid_rowconfigure(0, weight=1)
-		self._display_frame = make_frame(page.body, fg_color=colors.section_bg, corner_radius=24)
+		self._display_frame = make_frame(
+			page.body,
+			fg_color=colors.section_bg,
+			corner_radius=24,
+			border_width=2,
+			border_color=colors.card_border,
+		)
 		self._display_frame.grid(row=0, column=0, sticky="nsew", pady=(8, 12))
 		self.display_label = make_label(
 			self._display_frame, state.display_text, font=self._display_font
@@ -154,6 +161,7 @@ class FlashcardView:
 		for widget in (self._display_frame, self.display_label):
 			widget.bind("<Button-1>", lambda _e: self.toggle_card(), add="+")
 			widget.configure(cursor="hand2")
+		attach_border_hover(self._display_frame, self.display_label)
 
 		self._rate_frame = make_frame(page.body)
 		self._rate_frame.grid(row=1, column=0, pady=(0, 4))

@@ -25,6 +25,7 @@ from .widgets import (
 	make_frame,
 	make_label,
 	make_page,
+	make_segmented,
 	setup_keyboard_navigation,
 )
 
@@ -70,19 +71,13 @@ class HomeView:
 			relwidth=0.62,
 		)
 
-		theme_toggle = ctk.CTkSegmentedButton(
+		theme_toggle = make_segmented(
 			page.header,
-			values=[_LABEL_LIGHT, _LABEL_DARK],
+			[_LABEL_LIGHT, _LABEL_DARK],
 			command=self._on_theme_selected,
 			font=font_muted(),
 			height=34,
 			corner_radius=10,
-			fg_color=colors.section_bg,
-			selected_color="#2563eb",
-			selected_hover_color="#1d4ed8",
-			unselected_color=colors.section_bg,
-			unselected_hover_color=colors.entry_bg,
-			text_color=colors.text_primary,
 		)
 		theme_toggle.set(_LABEL_DARK if get_appearance_mode() == "dark" else _LABEL_LIGHT)
 		theme_toggle.place(relx=1.0, y=0, anchor="ne")

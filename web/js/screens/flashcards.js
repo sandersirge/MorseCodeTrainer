@@ -55,7 +55,7 @@ export function flashcards({ show, progress, audio }) {
 			const [char, morse] = cards[index];
 			const upper = char.toUpperCase();
 			const face = upper === char ? char : `${upper} ${char}`;
-			card.replaceChildren(flipped ? morseNode(morse) : face);
+			card.replaceChildren(h("span", { class: "fade-in" }, flipped ? morseNode(morse) : face));
 			update(index / (cards.length - 1));
 			rating.hidden = !flipped;
 			listen.hidden = !flipped || !audio.available;
@@ -99,7 +99,7 @@ export function flashcards({ show, progress, audio }) {
 				],
 				footer: [
 					previous,
-					h("div", { class: "row" }, button(t("flashcards.poora_kaarti"), flip, "primary"), listen),
+					h("div", { class: "row" }, button(t("flashcards.poora_kaarti"), flip, "primary large"), listen),
 					next,
 				],
 			}),
