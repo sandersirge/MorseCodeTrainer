@@ -110,12 +110,15 @@ export class AudioPlayer {
 		return this.#context;
 	}
 
-	/** Play from the start, replacing any current sound. `onEnd` runs when it finishes or is stopped. */
-	play(morse, onEnd = () => {}) {
+	/**
+	 * Play from the start, replacing any current sound. `onEnd` runs when it finishes or is
+	 * stopped, and `overrides` replaces some of the audio settings.
+	 */
+	play(morse, onEnd = () => {}, overrides = {}) {
 		this.stop();
 		const context = this.#ready();
 		if (!context || !morse) return onEnd();
-		const samples = renderSamples(morse, this.getSettings());
+		const samples = renderSamples(morse, { ...this.getSettings(), ...overrides });
 		const buffer = context.createBuffer(1, samples.length, SAMPLE_RATE);
 		buffer.copyToChannel(samples, 0);
 		const source = context.createBufferSource();

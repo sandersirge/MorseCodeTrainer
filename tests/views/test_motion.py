@@ -126,9 +126,9 @@ class TestButtonStyles:
 			style = get_button_style(variant)
 			assert style.hover_color and style.hover_color != style.fg_color
 
-	def test_sizes_are_ordered(self):
-		heights = [BUTTON_SIZES[s][0] for s in ("sm", "md", "lg")]
-		assert heights == sorted(heights)
+	def test_action_buttons_have_one_size(self):
+		assert set(BUTTON_SIZES) == {"md", "sm"}
+		assert BUTTON_SIZES["md"][0] > BUTTON_SIZES["sm"][0]
 
 
 class TestBackdrop:

@@ -117,7 +117,7 @@ export function keyer({ show, progress, audio }) {
 			],
 			footer: [
 				button(t("keyer.clear"), clear),
-				button(t("keyer.check"), check, "primary large"),
+				button(t("keyer.check"), check, "primary"),
 				button(t("keyer.new_word"), newWord),
 			],
 		}),

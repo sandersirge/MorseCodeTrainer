@@ -1,4 +1,4 @@
-/** Home menu, introduction and the two "choose one" hubs. */
+/** Home menu and the two "choose one" hubs. */
 
 import { t } from "../strings.js";
 import { currentTheme, setTheme } from "../theme.js";
@@ -32,27 +32,12 @@ export function home({ show, progress }) {
 						h(
 							"div",
 							{},
-							button(t(label), goTo(route), "primary large"),
-							h("p", { class: "muted small" }, t(caption)),
+							button(t(label), goTo(route), "primary"),
+							h("p", { class: "muted small caption" }, t(caption)),
 						),
 					),
 				),
 				segmented(themes, currentTheme(), (theme) => setTheme(theme, progress.storage)),
-			],
-		}),
-	);
-}
-
-export function introduction({ show }) {
-	const block = (heading, text) =>
-		h("section", { class: "panel" }, h("h2", {}, t(heading)), h("p", { class: "lines" }, t(text)));
-	show(
-		page({
-			title: t("home.tutvustus"),
-			back: BACK_HOME,
-			body: [
-				block("intro.timing_heading", "home.morsekood_moodab_aega_uhikutes"),
-				block("intro.modes_heading", "home.ope_voimaldab_flashcard_meetodi"),
 			],
 		}),
 	);
@@ -75,7 +60,7 @@ function hub(title, subtitle, options) {
 								"div",
 								{ class: "panel tile" },
 								h("span", { class: "symbol", "aria-hidden": "true" }, symbol),
-								button(t(label), goTo(route), "primary large"),
+								button(t(label), goTo(route), "primary"),
 								h("p", { class: "muted" }, t(description)),
 							),
 						),

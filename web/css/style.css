@@ -245,12 +245,14 @@ textarea {
 	color: inherit;
 }
 
+/* Every action button has the same size; the main one stands out by colour. */
 button {
-	min-height: 2.75rem;
+	min-width: clamp(6.5rem, 14vw, 10.5rem);
+	min-height: 3rem;
 	padding: 0.5rem 1.25rem;
 	font-weight: 600;
 	border: 2px solid transparent;
-	border-radius: 0.75rem;
+	border-radius: 0.875rem;
 	background: transparent;
 	cursor: pointer;
 	transition:
@@ -302,6 +304,7 @@ button:disabled {
 }
 
 .ghost {
+	min-width: 0;
 	color: var(--text-muted);
 	padding-inline: 0.75rem;
 }
@@ -310,13 +313,6 @@ button:disabled {
 .danger:hover:enabled,
 .ghost:hover:enabled {
 	background: color-mix(in srgb, currentColor 14%, transparent);
-}
-
-.large {
-	min-height: 3.25rem;
-	min-width: min(12rem, 70vw);
-	font-size: 1.1875rem;
-	border-radius: 1rem;
 }
 
 .segmented {
@@ -329,6 +325,7 @@ button:disabled {
 }
 
 .segmented button {
+	min-width: 0;
 	min-height: 2.25rem;
 	padding: 0.25rem clamp(0.5rem, 2.5vw, 1rem);
 	border-radius: 0.625rem;
@@ -489,7 +486,7 @@ progress::-moz-progress-bar {
 
 /* Keeps its height while hidden, so flipping a card moves nothing. */
 .flashcard-rating {
-	min-height: 2.75rem;
+	min-height: 3rem;
 }
 
 /* Home and hubs */
@@ -506,6 +503,28 @@ progress::-moz-progress-bar {
 
 .menu button {
 	width: min(19rem, 100%);
+}
+
+/* The caption slides out from under its button; its space is always reserved. */
+@media (hover: hover) {
+	.caption {
+		opacity: 0;
+		transform: translateY(-0.75rem);
+		transition:
+			opacity 180ms ease-out,
+			transform 180ms ease-out;
+	}
+
+	button:hover + .caption,
+	button:focus-visible + .caption {
+		opacity: 1;
+		transform: none;
+	}
+
+	.menu button {
+		position: relative;
+		z-index: 1;
+	}
 }
 
 .tiles {
@@ -532,6 +551,140 @@ progress::-moz-progress-bar {
 	margin-bottom: 0.5rem;
 	font-size: 1.25rem;
 	color: var(--accent);
+}
+
+/* Introduction */
+.accent {
+	color: var(--accent);
+	font-size: 1.25rem;
+}
+
+.intro-controls input {
+	width: min(16rem, 100%);
+}
+
+.timeline {
+	container-type: inline-size;
+	position: relative;
+	width: 100%;
+	height: 6.5rem;
+	margin: 0.5rem auto;
+}
+
+.timeline .bar {
+	position: absolute;
+	top: 2.625rem;
+	height: min(1.5rem, 100cqw / var(--total)); /* one unit, so dots stay round */
+	translate: 0 -50%;
+	border-radius: 0.25rem;
+	background: var(--text-muted);
+	transition:
+		background-color 150ms,
+		opacity 150ms;
+}
+
+.timeline .dot {
+	border-radius: 50%;
+}
+
+.timeline :is(.gap, .letter_gap, .word_gap) {
+	height: 2px;
+	opacity: 0.3;
+}
+
+.timeline:is(.pointing, .playing) :is(.dot, .dash) {
+	opacity: 0.4;
+}
+
+.timeline .bar.lit,
+.timeline .bar:is(.dot, .dash).played {
+	background: var(--accent);
+	opacity: 1;
+}
+
+/* Length in units above the pointed-out segments */
+.timeline .bar.lit::before {
+	content: attr(data-units);
+	position: absolute;
+	bottom: calc(100% + 0.25rem);
+	left: 50%;
+	translate: -50%;
+	font: 700 0.875rem var(--mono);
+	color: var(--accent);
+}
+
+.timeline .letter {
+	position: absolute;
+	top: 4rem;
+	display: grid;
+	justify-items: center;
+	font: 700 1.25rem var(--mono);
+}
+
+.playhead {
+	position: absolute;
+	top: 1.25rem;
+	width: 2px;
+	height: 2.75rem;
+	background: var(--text);
+}
+
+.rules {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+	gap: 0.75rem;
+}
+
+.rule {
+	display: grid;
+	min-width: 0;
+	padding-inline: 0.5rem;
+	font-weight: 400;
+	background: var(--section);
+	border-color: var(--card-border);
+}
+
+.rule strong {
+	font-size: 1.25rem;
+	color: var(--accent);
+}
+
+.rule.lit {
+	border-color: var(--accent);
+}
+
+.shortcuts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+	gap: 0.75rem;
+}
+
+.shortcut {
+	display: grid;
+	align-content: start;
+	gap: 0.25rem;
+	padding: 1rem 1.25rem;
+	color: inherit;
+	text-decoration: none;
+	transition:
+		border-color 120ms,
+		transform 120ms;
+}
+
+.shortcut:hover {
+	border-color: var(--accent);
+	transform: translateY(-2px);
+}
+
+.arrow {
+	display: inline-block;
+	margin-left: 0.5rem;
+	color: var(--accent);
+	transition: transform 120ms;
+}
+
+.shortcut:hover .arrow {
+	transform: translateX(0.25rem);
 }
 
 /* Koch lessons */
@@ -581,6 +734,20 @@ progress::-moz-progress-bar {
 .pad.down {
 	border-color: var(--accent);
 	background: color-mix(in srgb, var(--accent) 28%, var(--section));
+}
+
+/* Facts about the test */
+.facts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+	gap: 0.75rem;
+}
+
+.facts strong {
+	display: block;
+	font: 700 1.5rem var(--mono);
+	color: var(--accent);
+	white-space: nowrap;
 }
 
 /* Test header and results */

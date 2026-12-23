@@ -25,6 +25,7 @@ FIXTURES_FILE = WEB_DIR / "tests" / "fixtures.json"
 sys.path.insert(0, str(WEB_DIR.parent / "src"))
 
 from morsetrainer.model.test_session import score_answer
+from morsetrainer.model.timeline import UNITS, build_timeline
 from morsetrainer.model.training import KOCH_ORDER, KOCH_PASS_ACCURACY, score_copy
 from morsetrainer.resources import constants as consts
 from morsetrainer.resources.word_list import WORDS_ET
@@ -55,6 +56,7 @@ def render_data() -> str:
 			for item in consts.TEST_ITEMS
 		],
 		"WORDS": WORDS_ET,
+		"TIMELINE_UNITS": UNITS,
 		"AUDIO_LIMITS": {
 			"minWpm": audio_settings.MIN_WPM,
 			"maxWpm": audio_settings.MAX_WPM,
@@ -109,6 +111,10 @@ def render_fixtures() -> str:
 			[expected, given, result.correct, result.total, result.per_char]
 			for expected, given in copies
 			for result in [score_copy(expected, given)]
+		],
+		"timeline": [
+			[morse, [[s.kind, s.start, s.end, s.letter] for s in build_timeline(morse)]]
+			for morse in (".", "- . .-. .   . -- .-", "... --- ...", "")
 		],
 		"events": [
 			[

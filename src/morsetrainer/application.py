@@ -35,8 +35,9 @@ from .services.progress_store import ProgressStore
 from .strings import t
 from .view_stack import ViewStack
 from .views.flashcard_view import FlashcardView
-from .views.home_view import HomeView, IntroductionView
+from .views.home_view import HomeView
 from .views.hub_view import HubOption, HubView
+from .views.introduction_view import IntroductionView
 from .views.keyer_view import KeyerView
 from .views.koch_view import KochView
 from .views.test_view import TestView
@@ -435,5 +436,7 @@ def _build_views(nav: Navigator, deps: AppDependencies, view_stack: ViewStack) -
 			back=nav.home,
 		),
 		"home_view": HomeView(root=frame("home"), nav=nav),
-		"introduction_view": IntroductionView(root=frame("introduction"), nav=nav),
+		"introduction_view": IntroductionView(
+			root=frame("introduction"), nav=nav, audio_player=audio
+		),
 	}

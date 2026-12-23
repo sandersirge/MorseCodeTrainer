@@ -1,24 +1,8 @@
 """Hover, press and disabled looks of the shared button, on a real (hidden) window."""
 
-import tkinter
-
-import customtkinter as ctk
 import pytest
 
-from morsetrainer.views.theme import get_colors
 from morsetrainer.views.widgets import get_button_style, make_button
-
-
-@pytest.fixture
-def root():
-	try:
-		window = ctk.CTk()
-	except tkinter.TclError:
-		pytest.skip("needs a display")
-	window.configure(fg_color=get_colors().card_bg)
-	window.withdraw()
-	yield window
-	window.destroy()
 
 
 def _button(root, variant="primary"):

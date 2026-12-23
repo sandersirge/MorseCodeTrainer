@@ -136,7 +136,7 @@ export function messagePage(title, message, onOk) {
 		narrow: true,
 		body: [
 			h("p", { class: "center lines" }, message),
-			h("div", { class: "row" }, button(t("common.ok"), onOk, "primary large")),
+			h("div", { class: "row" }, button(t("common.ok"), onOk, "primary")),
 		],
 	});
 }

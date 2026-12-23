@@ -131,7 +131,7 @@ class TestRunnerScreen:
 		make_button(
 			left, t("test.tagasi_menuusse"), command=self.on_exit_to_menu, variant="secondary"
 		).grid(row=0, column=0)
-		make_button(right, t("test.vaata_vastuseid"), command=self._review_answers, size="lg").grid(
+		make_button(right, t("test.vaata_vastuseid"), command=self._review_answers).grid(
 			row=0, column=0
 		)
 
@@ -260,9 +260,7 @@ class TestRunnerScreen:
 			center, t("common.liigu_tagasi"), command=self._previous_question, variant="secondary"
 		)
 		self.prev_button.grid(row=0, column=0)
-		self.next_button = make_button(
-			right, t("common.liigu_edasi"), command=self._next_question, size="lg"
-		)
+		self.next_button = make_button(right, t("common.liigu_edasi"), command=self._next_question)
 		self.next_button.grid(row=0, column=0)
 
 		self._built = True

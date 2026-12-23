@@ -79,12 +79,13 @@ def get_button_style(variant: str = "primary") -> ButtonStyle:
 	return styles.get(variant, styles["primary"])
 
 
-# Button sizes: height, font size, corner radius, default width
+# Button sizes: height, font size, corner radius, default width. Every action button
+# has the same size and the main one stands out by colour; "sm" is for ghost links.
 BUTTON_SIZES: dict[str, tuple[int, int, int, int]] = {
-	"lg": (52, 19, 16, 240),
-	"md": (44, 16, 12, 180),
+	"md": (48, 17, 14, 200),
 	"sm": (36, 14, 10, 120),
 }
+MENU_BUTTON_WIDTH = 300  # buttons stacked in a menu
 
 
 # ---------------------------------------------------------------------------
@@ -424,6 +425,59 @@ def attach_border_hover(frame: ctk.CTkFrame, *children: Any) -> Callable[[], boo
 	return lambda: state["hovered"]
 
 
+def make_clickable(frame: ctk.CTkFrame, command: Callable[[], None], *children: Any) -> None:
+	"""Make a whole panel work like a button: mouse, Tab + Enter, and a hover border."""
+	attach_border_hover(frame, *children)
+	for widget in (frame, *children):
+		widget.bind("<Button-1>", lambda _e: command(), add="+")
+		widget.configure(cursor="hand2")
+	canvas = frame._canvas  # what CTk's bind() uses, so it has to be what gets the focus
+	canvas.configure(takefocus=True)
+	for key in ("<Return>", "<space>"):
+		frame.bind(key, lambda _e: command(), add="+")
+	frame.bind("<FocusIn>", lambda _e: frame.configure(border_color=accent_color()), add="+")
+	frame.bind(
+		"<FocusOut>", lambda _e: frame.configure(border_color=get_colors().card_border), add="+"
+	)
+
+
+class HoverCaption:
+	"""A line of text that slides out from under a button while it is pointed at.
+
+	Its space is always reserved, so nothing else moves. Reaching the button with
+	Tab shows it too.
+	"""
+
+	_SLIDE = 14  # how far it moves, in design pixels
+
+	def __init__(self, parent, button: ctk.CTkButton, text: str) -> None:
+		self.frame = make_frame(parent, width=460, height=32)
+		self._label = make_label(self.frame, text, font=font_muted(), height=24)
+		self._visible = 0.0
+		self._animation: Animation | None = None
+		button.bind("<Enter>", lambda _e: self._fade_to(1.0), add="+")
+		button.bind("<Leave>", lambda _e: self._fade_to(0.0), add="+")
+		button.bind("<KeyRelease-Tab>", lambda _e: self._fade_to(1.0), add="+")
+		button.bind("<FocusOut>", lambda _e: self._fade_to(0.0), add="+")
+
+	def _fade_to(self, end: float) -> None:
+		if self._animation is not None:
+			self._animation.cancel()
+		start = self._visible
+		self._animation = animate(
+			self.frame, 180, lambda progress: self._draw(start + (end - start) * progress)
+		)
+
+	def _draw(self, visible: float) -> None:
+		self._visible = visible
+		if visible <= 0:
+			self._label.place_forget()
+			return
+		colors = get_colors()
+		self._label.configure(text_color=blend(colors.card_bg, colors.text_muted, visible))
+		self._label.place(relx=0.5, y=6 - self._SLIDE * (1 - visible), anchor="n")
+
+
 def make_button(
 	parent,
 	text: str,
@@ -441,7 +495,7 @@ def make_button(
 ) -> ctk.CTkButton:
 	"""Create a CTkButton in one of the shared variants and sizes.
 
-	``size`` ("lg", "md", "sm") sets height, font size, corner radius and a
+	``size`` ("md" or "sm") sets height, font size, corner radius and a
 	default width; explicit arguments still win.
 	"""
 
@@ -640,9 +694,10 @@ def make_page(
 	body.grid(row=1, column=0, sticky="nsew", padx=48, pady=8)
 	body.grid_columnconfigure(0, weight=1)
 
-	footer = make_frame(card)
+	footer = make_frame(card, height=0)  # an empty CTkFrame would take 200 px
 	footer.grid(row=2, column=0, sticky="ew", padx=40, pady=(8, 28))
-	footer.grid_columnconfigure(1, weight=1)
+	# Equal side columns keep the centre group in the middle, whatever is beside it.
+	footer.grid_columnconfigure((0, 2), weight=1, uniform="side")
 
 	return Page(backdrop, card, header, body, footer, title_label, subtitle_label)
 
@@ -754,7 +809,10 @@ __all__ = [
 	"BUTTON_SIZES",
 	"Page",
 	"accent_color",
+	"HoverCaption",
+	"MENU_BUTTON_WIDTH",
 	"attach_border_hover",
+	"make_clickable",
 	"footer_group",
 	"make_page",
 	"pretty_morse",

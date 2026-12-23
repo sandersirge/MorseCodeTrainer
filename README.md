@@ -40,7 +40,7 @@ the audio settings are saved in the user data folder (`%APPDATA%`, `~/Library/Ap
 `~/.local/share`, under `MorseCodeTrainer/progress.json`). Random translation drills pick words that
 contain your weakest characters.
 
-### 🎮 Sandbox Mode
+### 🎮 Sandbox Mode (Katsetamine)
 
 Free-form translator for experimenting with Morse code. Features adjustable audio settings:
 
@@ -74,8 +74,8 @@ or written to the temp folder.
 
 ### 🎨 Interface
 
-- **Two-level menu**: Tutvustus, Õpe (Märkide õpe, Kõrvaõpe), Harjutused (Tõlkeharjutused,
-  Võtmeharjutus), Test, Sandbox
+- **Two-level menu**: Tutvustus, Õpe (Õppekaardid, Kuulamine), Harjutused (Tõlkimine,
+  Saatmine), Test, Katsetamine
 - **Motion**: loading screen with progress, screens slide in (deeper from the right, back from the
   left), cards settle into place, buttons fade on hover and darken when pressed, results fade in.
   Set `MORSETRAINER_NO_ANIMATIONS=1` to turn animations off

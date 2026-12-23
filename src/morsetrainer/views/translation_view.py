@@ -86,6 +86,7 @@ class TranslationView:
 			subtitle=t("translation.vali_suund_milles_soovid"),
 			back=(t("common.tagasi"), self.nav.practice_hub),
 			relwidth=0.7,
+			relheight=0.66,
 		)
 		spread_rows(page.body, 3)
 
@@ -119,9 +120,7 @@ class TranslationView:
 				(t("common.morse_tekst"), self.show_morse_to_text),
 			)
 		):
-			make_button(directions, label, command=callback, size="lg", width=260).grid(
-				row=0, column=column, padx=14
-			)
+			make_button(directions, label, command=callback).grid(row=0, column=column, padx=14)
 
 	def show_text_to_morse(self) -> None:
 		self._start_mode("text_to_morse")
@@ -218,21 +217,18 @@ class TranslationView:
 			t("translation.naita_vihjet"),
 			command=self.show_translation_hint,
 			variant="secondary",
-			width=140,
 		)
 		self.hint_button.grid(row=0, column=0, padx=(0, 16))
 		make_button(
 			center,
 			t("translation.kontrolli_vastust"),
 			command=self.check_translation_answer,
-			size="lg",
 		).grid(row=0, column=1)
 		self.audio_button = make_button(
 			center,
 			t("common.esita_heli"),
 			command=self.play_translation_audio,
 			variant="secondary",
-			width=140,
 		)
 		self.audio_button.grid(row=0, column=2, padx=(16, 0))
 		self.next_button = make_button(
@@ -370,9 +366,7 @@ class TranslationView:
 			text_color=colors.error_text if error else colors.text_primary,
 			wraplength=560,
 		).grid(row=1, column=0, pady=(0, 24))
-		make_button(page.body, t("common.ok"), command=self.show_menu, size="lg", width=200).grid(
-			row=2, column=0
-		)
+		make_button(page.body, t("common.ok"), command=self.show_menu).grid(row=2, column=0)
 
 
 __all__ = ["TranslationView"]

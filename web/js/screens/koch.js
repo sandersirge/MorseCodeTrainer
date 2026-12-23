@@ -19,7 +19,7 @@ export function koch({ show, progress, audio }) {
 	const listenNew = button(t("koch.listen_new"), () =>
 		audio.play(textToMorse(Array(3).fill(lesson.newestChar).join(" "))),
 	);
-	const checkButton = button(t("koch.check"), check, "primary large");
+	const checkButton = button(t("koch.check"), check, "primary");
 	const levelDown = button(t("koch.level_down"), () => changeLevel(-1), "ghost");
 	const levelUp = button(t("koch.level_up"), () => changeLevel(1), "ghost");
 

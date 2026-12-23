@@ -25,7 +25,7 @@ export function flashcards({ show, progress, audio }) {
 						"div",
 						{ class: "menu" },
 						...DECKS.map(([title, deck]) =>
-							button(t(title), () => showDeck(t(title), deck), "primary large"),
+							button(t(title), () => showDeck(t(title), deck), "primary"),
 						),
 					),
 				],
@@ -99,7 +99,7 @@ export function flashcards({ show, progress, audio }) {
 				],
 				footer: [
 					previous,
-					h("div", { class: "row" }, button(t("flashcards.poora_kaarti"), flip, "primary large"), listen),
+					h("div", { class: "row" }, button(t("flashcards.poora_kaarti"), flip, "primary"), listen),
 					next,
 				],
 			}),

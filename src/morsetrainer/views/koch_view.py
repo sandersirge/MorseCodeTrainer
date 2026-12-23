@@ -99,14 +99,12 @@ class KochView:
 			t("koch.listen_new"),
 			command=self._play_new_char,
 			variant="secondary",
-			width=200,
 		).grid(row=0, column=0, padx=10)
 		self._play_button = make_button(
 			listen,
 			t("koch.play_again"),
 			command=self._play_exercise,
 			variant="secondary",
-			width=200,
 		)
 		self._play_button.grid(row=0, column=1, padx=10)
 		self.entry = make_entry(
@@ -129,7 +127,7 @@ class KochView:
 		make_button(
 			left, t("koch.new_exercise"), command=self._new_exercise, variant="secondary"
 		).grid(row=0, column=0)
-		self._check_button = make_button(center, t("koch.check"), command=self._check, size="lg")
+		self._check_button = make_button(center, t("koch.check"), command=self._check)
 		self._check_button.grid(row=0, column=0)
 
 	# Rendering ------------------------------------------------------------------

@@ -40,7 +40,7 @@ export function translation({ show, progress, audio }) {
 						"div",
 						{ class: "row" },
 						...Object.entries(TITLES).map(([direction, title]) =>
-							button(t(title), () => showDrill(direction), "primary large"),
+							button(t(title), () => showDrill(direction), "primary"),
 						),
 					),
 				],

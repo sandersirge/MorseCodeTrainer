@@ -119,7 +119,7 @@ class KeyerView:
 		make_button(left, t("keyer.clear"), command=self._clear, variant="secondary").grid(
 			row=0, column=0
 		)
-		make_button(center, t("keyer.check"), command=self._check, size="lg").grid(row=0, column=0)
+		make_button(center, t("keyer.check"), command=self._check).grid(row=0, column=0)
 		make_button(right, t("keyer.new_word"), command=self._new_word, variant="secondary").grid(
 			row=0, column=0
 		)

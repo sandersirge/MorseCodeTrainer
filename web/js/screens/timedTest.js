@@ -1,5 +1,6 @@
 /** Timed test: start, questions, results and a review of every answer. */
 
+import { TEST_ITEMS } from "../data.js";
 import { t } from "../strings.js";
 import { TestSession, gradeFor } from "../testSession.js";
 import { answerField, button, feedbackLine, h, page, progressBar, promptNode } from "../ui.js";
@@ -15,7 +16,7 @@ export function timedTest({ show }) {
 	let timer = null;
 	const stopTimer = () => clearInterval(timer);
 
-	/** A page with one message and a row of buttons. */
+	/** A page with one message (text key or element) and a row of buttons. */
 	function showChoice(title, back, message, ...buttons) {
 		show(
 			page({
@@ -23,7 +24,9 @@ export function timedTest({ show }) {
 				back,
 				narrow: true,
 				body: [
-					h("p", { class: "panel center lines" }, t(message)),
+					typeof message === "string"
+						? h("p", { class: "panel center lines" }, t(message))
+						: message,
 					h("div", { class: "row" }, ...buttons),
 				],
 			}),
@@ -32,11 +35,24 @@ export function timedTest({ show }) {
 
 	function showMenu() {
 		stopTimer();
+		const facts = [
+			[TEST_ITEMS.length, "test.fact_count"],
+			["A ⇄ ·—", "test.fact_directions"],
+			["00:00", "test.fact_time"],
+			["A–F", "test.fact_grade"],
+		].map(([value, label]) =>
+			h("p", { class: "panel" }, h("strong", {}, String(value)), h("span", { class: "muted" }, t(label))),
+		);
 		showChoice(
 			"test.testi_ennast",
 			[t("common.tagasi_avalehele"), "#/"],
-			"test.oled_joudnud_testreziimi_juurde",
-			button(t("test.alusta"), showConfirmation, "primary large"),
+			h(
+				"div",
+				{ class: "stack center" },
+				h("div", { class: "facts" }, ...facts),
+				h("p", { class: "muted" }, t("test.oled_joudnud_testreziimi_juurde")),
+			),
+			button(t("test.alusta"), showConfirmation, "primary"),
 		);
 	}
 
@@ -45,8 +61,8 @@ export function timedTest({ show }) {
 			"test.kas_oled_valmis",
 			[t("common.tagasi"), showMenu],
 			"test.testi_alustades_kaivitub_taimer",
-			button(t("test.ei_soovi_kordamist"), showMenu, "secondary large"),
-			button(t("test.jah_alusta_testi"), runTest, "primary large"),
+			button(t("test.ei_soovi_kordamist"), showMenu, "secondary"),
+			button(t("test.jah_alusta_testi"), runTest, "primary"),
 		);
 	}
 

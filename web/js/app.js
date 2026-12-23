@@ -3,7 +3,8 @@
 import { AudioPlayer } from "./audio.js";
 import { Progress } from "./progress.js";
 import { flashcards } from "./screens/flashcards.js";
-import { home, introduction, learnHub, practiceHub } from "./screens/home.js";
+import { home, learnHub, practiceHub } from "./screens/home.js";
+import { introduction } from "./screens/introduction.js";
 import { keyer } from "./screens/keyer.js";
 import { koch } from "./screens/koch.js";
 import { sandbox } from "./screens/sandbox.js";

@@ -117,7 +117,7 @@ class TestReviewScreen:
 		)
 		self.review_prev_button.grid(row=0, column=0)
 		self.review_next_button = make_button(
-			right, t("common.liigu_edasi"), command=self._review_next, size="lg"
+			right, t("common.liigu_edasi"), command=self._review_next
 		)
 		self.review_next_button.grid(row=0, column=0)
 
@@ -208,9 +208,9 @@ class TestReviewScreen:
 			text_color=colors.text_primary,
 			wraplength=560,
 		).grid(row=1, column=0, pady=(0, 24))
-		make_button(
-			page.body, t("review.lopeta_labivaatus"), command=self._return_to_results, size="lg"
-		).grid(row=2, column=0)
+		make_button(page.body, t("review.lopeta_labivaatus"), command=self._return_to_results).grid(
+			row=2, column=0
+		)
 
 	def _return_to_results(self) -> None:
 		if self.summary is None:

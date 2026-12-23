@@ -7,6 +7,7 @@ import test from "node:test";
 import { morseEvents } from "../js/audio.js";
 import { morseToText, normalizeMorse, textToMorse } from "../js/morse.js";
 import { scoreAnswer, scoreCopy } from "../js/scoring.js";
+import { buildTimeline } from "../js/timeline.js";
 
 const fixtures = JSON.parse(readFileSync(new URL("./fixtures.json", import.meta.url), "utf8"));
 
@@ -40,5 +41,12 @@ test("tone and gap lengths", () => {
 		const actual = morseEvents(".-   -.", { wpm, effective_wpm: effective });
 		assert.deepEqual(actual.map(([isTone]) => isTone), events.map(([isTone]) => isTone));
 		actual.forEach(([, seconds], i) => assert.ok(Math.abs(seconds - events[i][1]) < 1e-9));
+	}
+});
+
+test("timeline segments", () => {
+	for (const [morse, segments] of fixtures.timeline) {
+		const actual = buildTimeline(morse).map(({ kind, start, end, letter }) => [kind, start, end, letter]);
+		assert.deepEqual(actual, segments);
 	}
 });

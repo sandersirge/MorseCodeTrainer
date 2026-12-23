@@ -172,9 +172,7 @@ class AudioSection:
 			playback_panel,
 			text=t("common.esita_heli"),
 			command=self.on_play,
-			font=self._button_font,
 			variant="positive",
-			height=44,
 		)
 		self.play_audio_button.grid(row=0, column=0, padx=(0, 12), sticky="ew")
 
@@ -182,9 +180,7 @@ class AudioSection:
 			playback_panel,
 			text=t("audio.peata_heli"),
 			command=self.stop_playback,
-			font=self._button_font,
 			variant="danger",
-			height=44,
 		)
 		self.stop_audio_button.grid(row=0, column=1, padx=(12, 0), sticky="ew")
 
@@ -196,9 +192,7 @@ class AudioSection:
 			save_panel,
 			text=t("audio.salvesta_heli"),
 			command=self.on_save,
-			font=self._button_font,
 			variant="secondary",
-			height=44,
 		)
 		self.save_audio_button.grid(row=0, column=0, sticky="ew", padx=(0, 12))
 
@@ -206,9 +200,7 @@ class AudioSection:
 			save_panel,
 			text=t("audio.salvesta_nimega"),
 			command=self.on_save_as,
-			font=self._button_font,
 			variant="secondary",
-			height=44,
 		)
 		self.save_audio_as_button.grid(row=0, column=1, sticky="ew", padx=(12, 0))
 
