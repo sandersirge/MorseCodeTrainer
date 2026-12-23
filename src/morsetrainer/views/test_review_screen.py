@@ -1,3 +1,5 @@
+"""Timed test: going through the answers after the results."""
+
 from __future__ import annotations
 
 from collections.abc import Callable

@@ -1,3 +1,8 @@
+"""Sandbox: free translation, saving it as a WAV file, and the audio settings.
+
+The settings live in the shared store, so changes here apply to every exercise.
+"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -31,7 +36,7 @@ def default_output_dir() -> Path:
 
 @dataclass(frozen=True)
 class SandboxState:
-	"""Mutable sandbox view state exported as an immutable snapshot."""
+	"""Everything the sandbox screen shows, as an immutable snapshot."""
 
 	mode: str
 	mode_label: str

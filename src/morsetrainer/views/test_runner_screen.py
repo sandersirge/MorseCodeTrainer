@@ -1,3 +1,5 @@
+"""Timed test: the questions with their stopwatch, and the results screen."""
+
 from __future__ import annotations
 
 import time

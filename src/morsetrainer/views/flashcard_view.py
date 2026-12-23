@@ -1,3 +1,5 @@
+"""Flashcard screens: deck choice, the card itself and the finish message."""
+
 from __future__ import annotations
 
 from tkinter import messagebox

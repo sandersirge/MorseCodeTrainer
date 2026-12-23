@@ -1,3 +1,5 @@
+"""Timed test: the start screen and the "are you ready?" step."""
+
 from __future__ import annotations
 
 from collections.abc import Callable

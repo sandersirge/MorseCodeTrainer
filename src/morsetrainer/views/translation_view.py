@@ -1,3 +1,5 @@
+"""Translation drill screens: the menu, the exercise and the finish message."""
+
 from __future__ import annotations
 
 import customtkinter as ctk

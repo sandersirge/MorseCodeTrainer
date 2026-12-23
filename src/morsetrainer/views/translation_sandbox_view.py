@@ -1,3 +1,5 @@
+"""Sandbox screen: joins the translation and audio panels and handles their events."""
+
 from __future__ import annotations
 
 from pathlib import Path

@@ -1,3 +1,10 @@
+"""Builds the app and switches between its screens.
+
+``launch`` starts it with a loading screen. ``build_steps`` creates the services,
+presenters and views in stages, and ``Application`` holds them and does the
+navigation.
+"""
+
 from __future__ import annotations
 
 import random

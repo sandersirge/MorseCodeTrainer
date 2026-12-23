@@ -1,3 +1,5 @@
+"""Home menu with the light/dark switch, and the introduction screen."""
+
 from __future__ import annotations
 
 import sys

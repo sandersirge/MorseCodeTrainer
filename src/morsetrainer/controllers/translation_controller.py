@@ -1,3 +1,8 @@
+"""Translation drills in both directions: exercise source, answer checking and hints.
+
+Exercises are either the built-in sentences or a new random word drill per run.
+"""
+
 from __future__ import annotations
 
 from collections.abc import Callable

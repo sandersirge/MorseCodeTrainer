@@ -10,8 +10,7 @@ Sub-modules:
     audio       — AudioError, NoAudioContentError, AudioSynthesisError, AudioSaveError
     validation  — ValidationError, InvalidModeError, MismatchedDataError
 
-All names are re-exported from this package so existing
-``from ..exceptions import X`` imports continue to work unchanged.
+Import them from this package: ``from ..exceptions import X``.
 """
 
 from __future__ import annotations

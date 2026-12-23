@@ -1,3 +1,8 @@
+"""Builds the exercise sessions from the texts and Morse tables in ``resources``.
+
+Exercise Morse is translated from the text here rather than stored.
+"""
+
 from __future__ import annotations
 
 from collections.abc import Mapping

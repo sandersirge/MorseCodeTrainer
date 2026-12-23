@@ -95,7 +95,7 @@ class ProgressStore:
 		return self._chars.get(comparable_text(char), CharStats())
 
 	def weakness(self, char: str) -> float:
-		"""0 = always right, 1 = always wrong; recent beginners count as 0.5.
+		"""0 = always right, 1 = always wrong; characters not practised yet count as 0.5.
 
 		A character needs a few attempts before a perfect score counts fully,
 		so one lucky answer doesn't hide it.

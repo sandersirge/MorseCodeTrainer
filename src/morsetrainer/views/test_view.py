@@ -1,3 +1,5 @@
+"""Timed test: switches between its menu, question and review screens."""
+
 from __future__ import annotations
 
 import customtkinter as ctk
