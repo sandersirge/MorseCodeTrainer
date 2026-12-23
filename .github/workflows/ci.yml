@@ -76,8 +76,21 @@ jobs:
           path: reports/report.html
           retention-days: 30
 
+  web-test:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Node is part of the runner image, and the web version has no dependencies.
+      - name: JavaScript tests
+        working-directory: web
+        run: |
+          node --version
+          npm test
+
   build:
-    needs: test
+    needs: [test, web-test]
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
