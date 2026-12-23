@@ -147,7 +147,8 @@ class KochView:
 		if self._play_button is not None:
 			self._play_button.configure(state="normal" if ready else "disabled")
 		if self._check_button is not None:
-			self._check_button.configure(state="normal" if state.has_exercise else "disabled")
+			can_check = state.has_exercise and state.result is None
+			self._check_button.configure(state="normal" if can_check else "disabled")
 
 		result = state.result
 		if result is None:

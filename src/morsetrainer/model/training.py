@@ -8,6 +8,8 @@ from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from typing import TypeVar
 
+from ..utils.morse_translator import comparable_text
+
 _T = TypeVar("_T")
 
 # Koch order as used by LCWO: easy-to-tell-apart sounds first, then the rest.
@@ -83,10 +85,11 @@ def score_copy(expected: str, given: str) -> CopyResult:
 	"""Compare characters (spaces ignored, case-insensitive) with an alignment.
 
 	A missed or extra character costs only itself; every expected character is
-	counted as right or wrong for the per-character statistics.
+	counted as right or wrong for the per-character statistics. Letters with
+	the same Morse code (Õ and Ö) count as the same character.
 	"""
-	exp = [c for c in expected.upper() if not c.isspace()]
-	got = [c for c in given.upper() if not c.isspace()]
+	exp = list(comparable_text(expected).replace(" ", ""))
+	got = list(comparable_text(given).replace(" ", ""))
 	matched = [False] * len(exp)
 	for block in SequenceMatcher(None, exp, got, autojunk=False).get_matching_blocks():
 		for i in range(block.a, block.a + block.size):

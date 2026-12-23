@@ -10,7 +10,12 @@ from ..model.keyer import KeyerDecoder
 from ..model.training import score_copy
 from ..services.audio_settings import AudioSettingsStore
 from ..services.progress_store import ProgressStore
-from ..utils.morse_translator import convert_text_to_morse
+from ..utils.morse_translator import comparable_text, convert_text_to_morse
+
+
+def _letters(text: str) -> str:
+	"""The letters to compare; how words were spaced doesn't matter."""
+	return comparable_text(text).replace(" ", "")
 
 
 @dataclass(frozen=True)
@@ -76,7 +81,7 @@ class KeyerPresenter:
 	def check(self) -> KeyerState:
 		sent = self._decoder.text
 		self._checked = True
-		self._correct = sent.replace(" ", "") == self._target.replace(" ", "")
+		self._correct = _letters(sent) == _letters(self._target)
 		if self._progress is not None and sent:
 			self._progress.record_many(score_copy(self._target, sent).per_char)
 		return self.current_state()

@@ -16,7 +16,9 @@ import os
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Any
 
+from ..utils.morse_translator import comparable_text
 from .audio_settings import AudioSettings
 
 _log = logging.getLogger(__name__)
@@ -35,6 +37,11 @@ def default_data_dir() -> Path:
 	return base / "MorseCodeTrainer"
 
 
+def _count(value: Any) -> int:
+	"""A saved counter, or 0 if it is damaged."""
+	return value if isinstance(value, int) and value > 0 else 0
+
+
 @dataclass
 class CharStats:
 	correct: int = 0
@@ -50,7 +57,10 @@ class CharStats:
 
 
 class ProgressStore:
-	"""Keeps progress in memory and writes it to disk after every change."""
+	"""Keeps progress in memory and writes it to disk after every change.
+
+	Results are stored per Morse code, so Õ and Ö share theirs.
+	"""
 
 	def __init__(self, path: Path | None = None, *, autosave: bool = True) -> None:
 		self.path = path or default_data_dir() / "progress.json"
@@ -63,7 +73,7 @@ class ProgressStore:
 	# Per-character results --------------------------------------------------
 
 	def record(self, char: str, correct: bool) -> None:
-		stats = self._chars.setdefault(char.upper(), CharStats())
+		stats = self._stats_for_update(char)
 		if correct:
 			stats.correct += 1
 		else:
@@ -73,13 +83,16 @@ class ProgressStore:
 	def record_many(self, results: dict[str, tuple[int, int]]) -> None:
 		"""Add (correct, wrong) counts for several characters at once."""
 		for char, (correct, wrong) in results.items():
-			stats = self._chars.setdefault(char.upper(), CharStats())
+			stats = self._stats_for_update(char)
 			stats.correct += correct
 			stats.wrong += wrong
 		self._save()
 
+	def _stats_for_update(self, char: str) -> CharStats:
+		return self._chars.setdefault(comparable_text(char), CharStats())
+
 	def stats(self, char: str) -> CharStats:
-		return self._chars.get(char.upper(), CharStats())
+		return self._chars.get(comparable_text(char), CharStats())
 
 	def weakness(self, char: str) -> float:
 		"""0 = always right, 1 = always wrong; recent beginners count as 0.5.
@@ -131,6 +144,7 @@ class ProgressStore:
 	# Persistence --------------------------------------------------------------
 
 	def _load(self) -> None:
+		"""Read the file, checking every field: a damaged one keeps its default."""
 		try:
 			data = json.loads(self.path.read_text(encoding="utf-8"))
 		except FileNotFoundError:
@@ -138,12 +152,19 @@ class ProgressStore:
 		except (OSError, ValueError):
 			_log.warning("Progress file unreadable, starting fresh: %s", self.path)
 			return
-		chars = data.get("characters", {})
-		self._chars = {
-			c: CharStats(int(v.get("correct", 0)), int(v.get("wrong", 0))) for c, v in chars.items()
-		}
-		self._koch_level = max(2, int(data.get("koch_level", 2)))
-		self._audio = data.get("audio") or None
+		if not isinstance(data, dict):
+			_log.warning("Progress file has no progress in it, starting fresh: %s", self.path)
+			return
+		characters = data.get("characters")
+		for char, saved in characters.items() if isinstance(characters, dict) else ():
+			if isinstance(saved, dict):
+				# Adds up, because older files can hold separate results for Õ and Ö.
+				stats = self._stats_for_update(char)
+				stats.correct += _count(saved.get("correct"))
+				stats.wrong += _count(saved.get("wrong"))
+		self._koch_level = max(2, _count(data.get("koch_level")))
+		audio = data.get("audio")
+		self._audio = audio if isinstance(audio, dict) else None
 
 	def _save(self) -> None:
 		if not self._autosave:

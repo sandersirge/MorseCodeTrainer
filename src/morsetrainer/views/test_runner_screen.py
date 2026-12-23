@@ -7,6 +7,7 @@ import customtkinter as ctk
 
 from ..controllers.protocols import TestPresenterProtocol
 from ..controllers.test_controller import TestQuestionState
+from ..exceptions import MorseTrainerError
 from ..model.test_session import TestSummary
 from ..strings import t
 from .theme import get_colors
@@ -87,7 +88,7 @@ class TestRunnerScreen:
 		self.clear_screen()
 		try:
 			state = self.presenter.current_state()
-		except RuntimeError:
+		except MorseTrainerError:
 			self.on_exit_to_menu()
 			return
 		self._ensure_layout()
@@ -300,7 +301,6 @@ class TestRunnerScreen:
 			self.next_button.configure(text=next_label)
 
 	def _handle_submit(self, _event) -> None:
-		self._capture_answer()
 		self._next_question()
 
 	def _capture_answer(self) -> None:
@@ -321,9 +321,9 @@ class TestRunnerScreen:
 		self._show_question(state)
 
 	def _previous_question(self) -> None:
-		self._capture_answer()
 		if not self.presenter.can_move_previous():
 			return
+		self._capture_answer()
 		state = self.presenter.move_previous()
 		self._show_question(state)
 
