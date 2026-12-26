@@ -1,3 +1,8 @@
+"""Timed test: what each question screen shows, and moving between questions.
+
+Scoring and grades are in ``model.test_session``; the clock is in the view.
+"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass

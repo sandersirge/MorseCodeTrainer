@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from enum import Enum
 
 from ..strings import t
@@ -36,14 +35,6 @@ class ErrorCode(Enum):
 	# Resource errors (5xx)
 	RESOURCE_NOT_FOUND = 500
 	RESOURCE_LOAD_FAILED = 501
-
-
-@dataclass(frozen=True)
-class ErrorMessage:
-	"""Holds both technical and user-facing error messages."""
-
-	technical: str
-	user_facing: str
 
 
 # Estonian user-facing messages for common errors
@@ -115,7 +106,6 @@ def get_user_message(error: Exception) -> str:
 
 __all__ = [
 	"ErrorCode",
-	"ErrorMessage",
 	"MorseTrainerError",
 	"get_user_message",
 ]

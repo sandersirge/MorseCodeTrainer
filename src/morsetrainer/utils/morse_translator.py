@@ -29,6 +29,11 @@ for _letter, _code in consts.LETTER_MORSE_PAIRS:
 for _char, _code in (*consts.NUMBER_TO_MORSE_MAP.items(), *consts.SYMBOL_TO_MORSE_MAP.items()):
 	_MORSE_TO_TEXT[_code] = _char
 
+# Letters that share another letter's code -> the letter that code decodes to (Õ -> Ö).
+_SHARED_CODE_LETTERS = str.maketrans(
+	{letter.upper(): _MORSE_TO_TEXT[code] for letter, code in consts.LETTER_ENCODE_ALIASES.items()}
+)
+
 # A word break in Morse input: a slash or a newline (with any spaces around
 # it), or two or more spaces/tabs.
 _MORSE_WORD_BREAK = re.compile(r"\s*/\s*|\s*\n\s*|[ \t]{2,}")
@@ -78,6 +83,16 @@ def convert_morse_to_text(message: str) -> str:
 	return " ".join(decoded_words)
 
 
+def comparable_text(text: str) -> str:
+	"""Uppercase, single-spaced *text* for comparing answers.
+
+	Letters that share a Morse code can't be told apart once sent, so Õ is
+	compared as Ö.
+	"""
+
+	return " ".join(text.upper().translate(_SHARED_CODE_LETTERS).split())
+
+
 def normalize_morse(message: str) -> str:
 	"""Canonical spacing: one space between letters, three between words."""
 
@@ -109,6 +124,7 @@ def format_morse_for_display(message: str, line_width: int = 44) -> str:
 __all__ = [
 	"LETTER_SEPARATOR",
 	"WORD_SEPARATOR",
+	"comparable_text",
 	"convert_morse_to_text",
 	"convert_text_to_morse",
 	"format_morse_for_display",

@@ -83,10 +83,6 @@ class TestSummary:
 	def score_text(self) -> str:
 		return t("grade.score", points=self.total_points, max_points=self.max_points)
 
-	@property
-	def answered_non_empty(self) -> int:
-		return sum(1 for response in self.responses if response.given.strip())
-
 
 class TestSession:
 	"""Manages question order, scoring, and summaries for the timed test."""
@@ -175,12 +171,15 @@ class TestSession:
 		return self._position
 
 	def record_response(self, answer: str, elapsed: float) -> TestResponse:
-		"""Store an answer together with timing information."""
+		"""Store an answer; *elapsed* is added to the time from earlier visits."""
 
 		index = self.current_index()
 		if index is None:
 			raise SessionInvalidStateError("Cannot record a response without an active question")
 
+		earlier = self._responses.get(index)
+		if earlier is not None:
+			elapsed += earlier.elapsed
 		response = self._build_response(index, answer or "", elapsed)
 		self._responses[index] = response
 		return response

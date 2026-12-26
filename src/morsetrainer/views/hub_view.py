@@ -51,6 +51,7 @@ class HubView:
 			subtitle=self.subtitle,
 			back=(t("common.tagasi_avalehele"), self.back),
 			relwidth=0.74,
+			relheight=0.66,
 		)
 		# The tiles take the whole body height; their content is centred inside.
 		page.footer.grid_remove()
@@ -75,14 +76,14 @@ class HubView:
 			make_label(tile, option.symbol, font=font_mono(52), text_color=accent_color()).grid(
 				row=1, column=0, pady=(0, 18)
 			)
-			button = make_button(tile, option.label, command=option.open, size="lg", width=260)
+			button = make_button(tile, option.label, command=option.open)
 			button.grid(row=2, column=0, padx=28, pady=(0, 14))
 			make_label(
 				tile,
 				option.description,
 				font=font_body(),
 				text_color=colors.text_muted,
-				wraplength=340,
+				wraplength=440,
 			).grid(row=3, column=0, padx=28)
 			add_focus_highlight(button)
 			buttons.append(button)

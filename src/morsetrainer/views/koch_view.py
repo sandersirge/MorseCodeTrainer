@@ -99,14 +99,12 @@ class KochView:
 			t("koch.listen_new"),
 			command=self._play_new_char,
 			variant="secondary",
-			width=200,
 		).grid(row=0, column=0, padx=10)
 		self._play_button = make_button(
 			listen,
 			t("koch.play_again"),
 			command=self._play_exercise,
 			variant="secondary",
-			width=200,
 		)
 		self._play_button.grid(row=0, column=1, padx=10)
 		self.entry = make_entry(
@@ -129,7 +127,7 @@ class KochView:
 		make_button(
 			left, t("koch.new_exercise"), command=self._new_exercise, variant="secondary"
 		).grid(row=0, column=0)
-		self._check_button = make_button(center, t("koch.check"), command=self._check, size="lg")
+		self._check_button = make_button(center, t("koch.check"), command=self._check)
 		self._check_button.grid(row=0, column=0)
 
 	# Rendering ------------------------------------------------------------------
@@ -147,7 +145,8 @@ class KochView:
 		if self._play_button is not None:
 			self._play_button.configure(state="normal" if ready else "disabled")
 		if self._check_button is not None:
-			self._check_button.configure(state="normal" if state.has_exercise else "disabled")
+			can_check = state.has_exercise and state.result is None
+			self._check_button.configure(state="normal" if can_check else "disabled")
 
 		result = state.result
 		if result is None:

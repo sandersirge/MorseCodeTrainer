@@ -77,8 +77,11 @@ class KochPresenter:
 		return convert_text_to_morse(" ".join([new_char] * 3))
 
 	def check(self, given: str) -> KochState:
-		"""Score the typed copy; 90 % or better unlocks the next character."""
-		if not self._exercise:
+		"""Score the typed copy; 90 % or better unlocks the next character.
+
+		Each exercise counts once, because the right answer is shown afterwards.
+		"""
+		if not self._exercise or self._result is not None:
 			return self.current_state()
 		self._result = score_copy(self._exercise, given)
 		self._progress.record_many(self._result.per_char)

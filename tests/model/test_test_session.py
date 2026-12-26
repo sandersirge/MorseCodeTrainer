@@ -224,23 +224,6 @@ class TestTestSummaryProperties:
 		)
 		assert summary.score_text == t("grade.score", points=5.0, max_points=10)
 
-	def test_answered_non_empty_counts_correctly(self):
-		responses = [
-			TestResponse(0, "A", ".-", ".-", 1.0, 1.0, "word"),
-			TestResponse(1, "B", "-...", "", 1.0, 0.0, "word"),
-			TestResponse(2, "C", "-.-.", "-.-.", 1.0, 1.0, "word"),
-		]
-		summary = TestSummary(
-			responses=responses,
-			total_points=2.0,
-			max_points=3,
-			grade_text="C",
-			feedback="Good",
-			word_speed=30,
-			sentence_speed=20,
-		)
-		assert summary.answered_non_empty == 2
-
 
 class TestGradeAndFeedback:
 	"""Tests for _grade_and_feedback function."""

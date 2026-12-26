@@ -1,3 +1,8 @@
+"""Translation drills in both directions: exercise source, answer checking and hints.
+
+Exercises are either the built-in sentences or a new random word drill per run.
+"""
+
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -9,6 +14,7 @@ from ..model.translation_session import TranslationSession
 from ..services.progress_store import ProgressStore
 from ..strings import t
 from ..utils.morse_translator import (
+	comparable_text,
 	convert_morse_to_text,
 	convert_text_to_morse,
 	format_morse_for_display,
@@ -68,7 +74,7 @@ class TranslationPresenter:
 		self._drill_factory = drill_factory
 		self._progress = progress
 		self._source = "fixed"
-		self._scored: set[int] = set()
+		self._scored: set[tuple[str | None, int]] = set()  # (mode, item index)
 		self._active_mode: str | None = None
 
 	@property
@@ -153,18 +159,17 @@ class TranslationPresenter:
 			normalized_given = normalize_morse(given)
 			is_correct = bool(normalized_given) and normalized_given == normalize_morse(correct)
 		else:
-			is_correct = bool(given) and " ".join(given.upper().split()) == " ".join(
-				correct.upper().split()
-			)
+			is_correct = bool(given) and comparable_text(given) == comparable_text(correct)
 
 		self._record_first_attempt(session, given)
 		return is_correct, correct
 
 	def _record_first_attempt(self, session: TranslationSession, given: str) -> None:
-		"""Count each character of the expected text as right/wrong (once per item)."""
-		if self._progress is None or not given or session.index in self._scored:
+		"""Count each character of the expected text as right/wrong (once per item and direction)."""
+		item = (self._active_mode, session.index)
+		if self._progress is None or not given or item in self._scored:
 			return
-		self._scored.add(session.index)
+		self._scored.add(item)
 		if self._active_mode == "text_to_morse":
 			expected_text = session.current_prompt()
 			try:

@@ -1,3 +1,10 @@
+"""Builds the app and switches between its screens.
+
+``launch`` starts it with a loading screen. ``build_steps`` creates the services,
+presenters and views in stages, and ``Application`` holds them and does the
+navigation.
+"""
+
 from __future__ import annotations
 
 import random
@@ -10,6 +17,7 @@ import customtkinter as ctk
 from .controllers.flashcard_controller import FlashcardPresenter
 from .controllers.keyer_controller import KeyerPresenter
 from .controllers.koch_controller import KochPresenter
+from .controllers.practice_controller import PracticePresenter
 from .controllers.test_controller import TestPresenter
 from .controllers.translation_controller import TranslationPresenter
 from .controllers.translation_sandbox_controller import TranslationSandboxPresenter
@@ -28,10 +36,13 @@ from .services.progress_store import ProgressStore
 from .strings import t
 from .view_stack import ViewStack
 from .views.flashcard_view import FlashcardView
-from .views.home_view import HomeView, IntroductionView
+from .views.home_view import HomeView
 from .views.hub_view import HubOption, HubView
+from .views.introduction_view import IntroductionView
 from .views.keyer_view import KeyerView
 from .views.koch_view import KochView
+from .views.practice_view import PracticeView
+from .views.progress_view import ProgressView
 from .views.test_view import TestView
 from .views.translation_sandbox_view import TranslationSandboxView
 from .views.translation_view import TranslationView
@@ -47,6 +58,8 @@ SCREEN_DEPTHS = {
 	"practice_hub": 1,
 	"test": 1,
 	"sandbox": 1,
+	"progress": 1,
+	"practice": 2,
 	"flashcard": 2,
 	"koch": 2,
 	"translation": 2,
@@ -87,6 +100,8 @@ class Application:
 		self.test_view: TestView | None = None
 		self.koch_view: KochView | None = None
 		self.keyer_view: KeyerView | None = None
+		self.practice_view: PracticeView | None = None
+		self.progress_view: ProgressView | None = None
 		self.learn_hub: HubView | None = None
 		self.practice_hub: HubView | None = None
 
@@ -110,6 +125,8 @@ class Application:
 		test_view: TestView,
 		koch_view: KochView | None = None,
 		keyer_view: KeyerView | None = None,
+		practice_view: PracticeView | None = None,
+		progress_view: ProgressView | None = None,
 		learn_hub: HubView | None = None,
 		practice_hub: HubView | None = None,
 	) -> None:
@@ -122,6 +139,8 @@ class Application:
 		self.test_view = test_view
 		self.koch_view = koch_view
 		self.keyer_view = keyer_view
+		self.practice_view = practice_view
+		self.progress_view = progress_view
 		self.learn_hub = learn_hub
 		self.practice_hub = practice_hub
 		self.reset_flashcard_state()
@@ -216,6 +235,12 @@ class Application:
 	def show_keyer(self) -> None:
 		self._switch("keyer", self._builder(self.keyer_view, "show"))
 
+	def show_practice(self) -> None:
+		self._switch("practice", self._builder(self.practice_view, "show"))
+
+	def show_progress(self) -> None:
+		self._switch("progress", self._builder(self.progress_view, "show"))
+
 	def show_test(self) -> None:
 		self._switch("test", self._builder(self.test_view, "show_menu"))
 
@@ -234,6 +259,7 @@ class AppDependencies:
 	sandbox_presenter: TranslationSandboxPresenter
 	koch_presenter: KochPresenter | None = None
 	keyer_presenter: KeyerPresenter | None = None
+	practice_presenter: PracticePresenter | None = None
 
 
 BuildSteps = Generator[tuple[str, float], None, Application]
@@ -281,6 +307,7 @@ def build_steps(
 		sandbox_presenter=TranslationSandboxPresenter(settings_store),
 		koch_presenter=KochPresenter(progress),
 		keyer_presenter=KeyerPresenter(settings_store, WORDS_ET, progress),
+		practice_presenter=PracticePresenter(progress),
 	)
 	app = Application(
 		root,
@@ -306,6 +333,8 @@ def build_steps(
 		keyer=app.show_keyer,
 		learn_hub=app.show_learn_hub,
 		practice_hub=app.show_practice_hub,
+		practice=app.show_practice,
+		progress=app.show_progress,
 	)
 
 	yield t("splash.screens"), 0.55
@@ -402,6 +431,16 @@ def _build_views(nav: Navigator, deps: AppDependencies, view_stack: ViewStack) -
 		)
 		if deps.keyer_presenter
 		else None,
+		"practice_view": PracticeView(
+			root=frame("practice"), nav=nav, audio_player=audio, presenter=deps.practice_presenter
+		)
+		if deps.practice_presenter
+		else None,
+		"progress_view": ProgressView(
+			root=frame("progress"), nav=nav, audio_player=audio, presenter=deps.practice_presenter
+		)
+		if deps.practice_presenter
+		else None,
 		"learn_hub": HubView(
 			frame("learn_hub"),
 			title=t("hub.learn_title"),
@@ -427,6 +466,8 @@ def _build_views(nav: Navigator, deps: AppDependencies, view_stack: ViewStack) -
 			],
 			back=nav.home,
 		),
-		"home_view": HomeView(root=frame("home"), nav=nav),
-		"introduction_view": IntroductionView(root=frame("introduction"), nav=nav),
+		"home_view": HomeView(root=frame("home"), nav=nav, presenter=deps.practice_presenter),
+		"introduction_view": IntroductionView(
+			root=frame("introduction"), nav=nav, audio_player=audio
+		),
 	}

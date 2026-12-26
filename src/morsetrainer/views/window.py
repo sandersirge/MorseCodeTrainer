@@ -72,10 +72,6 @@ class MainWindow:
 		self._apply_ui_scale(scale)
 		self.root.bind("<Configure>", self._on_configure, add="+")
 
-	@property
-	def ui_scale(self) -> float:
-		return self._ui_scale
-
 	# Scaling -------------------------------------------------------------
 
 	def _detect_dpi_scale(self) -> float:

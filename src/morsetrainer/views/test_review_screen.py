@@ -1,3 +1,5 @@
+"""Timed test: going through the answers after the results."""
+
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -88,7 +90,7 @@ class TestReviewScreen:
 		question_box = make_frame(page.body, fg_color=colors.section_bg, corner_radius=20)
 		question_box.grid(row=0, column=0, sticky="nsew", pady=(8, 12))
 		self.review_question_label = make_label(
-			question_box, "", font=self._question_font, wraplength=900
+			question_box, "", font=self._question_font, wraplength=1200
 		)
 		self.review_question_label.place(relx=0.5, rely=0.5, anchor="center")
 
@@ -115,7 +117,7 @@ class TestReviewScreen:
 		)
 		self.review_prev_button.grid(row=0, column=0)
 		self.review_next_button = make_button(
-			right, t("common.liigu_edasi"), command=self._review_next, size="lg"
+			right, t("common.liigu_edasi"), command=self._review_next
 		)
 		self.review_next_button.grid(row=0, column=0)
 
@@ -146,7 +148,7 @@ class TestReviewScreen:
 		answer_text = t("review.your_answer", answer=response.given or "—")
 
 		points = response.score
-		correct_text = response.expected
+		correct_text = pretty_morse(response.expected)
 		if points == 0:
 			feedback = t("review.wrong", points=points, expected=correct_text)
 		elif points == 0.5:
@@ -206,9 +208,9 @@ class TestReviewScreen:
 			text_color=colors.text_primary,
 			wraplength=560,
 		).grid(row=1, column=0, pady=(0, 24))
-		make_button(
-			page.body, t("review.lopeta_labivaatus"), command=self._return_to_results, size="lg"
-		).grid(row=2, column=0)
+		make_button(page.body, t("review.lopeta_labivaatus"), command=self._return_to_results).grid(
+			row=2, column=0
+		)
 
 	def _return_to_results(self) -> None:
 		if self.summary is None:

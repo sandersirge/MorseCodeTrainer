@@ -1,4 +1,4 @@
-"""Saved training progress: per-character results, Koch level and audio settings.
+"""Saved training progress: per-character results, Koch level, practice days and audio settings.
 
 Stored as JSON in the user's data folder, so it survives restarts and app
 updates:
@@ -15,8 +15,11 @@ import logging
 import os
 import sys
 from dataclasses import asdict, dataclass
+from datetime import date, timedelta
 from pathlib import Path
+from typing import Any
 
+from ..utils.morse_translator import comparable_text
 from .audio_settings import AudioSettings
 
 _log = logging.getLogger(__name__)
@@ -35,6 +38,19 @@ def default_data_dir() -> Path:
 	return base / "MorseCodeTrainer"
 
 
+def _count(value: Any) -> int:
+	"""A saved counter, or 0 if it is damaged."""
+	return value if isinstance(value, int) and value > 0 else 0
+
+
+def _date(value: Any) -> date | None:
+	"""A saved day, or None if it is missing or damaged."""
+	try:
+		return date.fromisoformat(value)
+	except (TypeError, ValueError):
+		return None
+
+
 @dataclass
 class CharStats:
 	correct: int = 0
@@ -50,20 +66,25 @@ class CharStats:
 
 
 class ProgressStore:
-	"""Keeps progress in memory and writes it to disk after every change."""
+	"""Keeps progress in memory and writes it to disk after every change.
+
+	Results are stored per Morse code, so Õ and Ö share theirs.
+	"""
 
 	def __init__(self, path: Path | None = None, *, autosave: bool = True) -> None:
 		self.path = path or default_data_dir() / "progress.json"
 		self._autosave = autosave
 		self._chars: dict[str, CharStats] = {}
 		self._koch_level = 2
+		self._last_practice: date | None = None
+		self._practice_streak = 0
 		self._audio: dict[str, float] | None = None
 		self._load()
 
 	# Per-character results --------------------------------------------------
 
 	def record(self, char: str, correct: bool) -> None:
-		stats = self._chars.setdefault(char.upper(), CharStats())
+		stats = self._stats_for_update(char)
 		if correct:
 			stats.correct += 1
 		else:
@@ -73,16 +94,19 @@ class ProgressStore:
 	def record_many(self, results: dict[str, tuple[int, int]]) -> None:
 		"""Add (correct, wrong) counts for several characters at once."""
 		for char, (correct, wrong) in results.items():
-			stats = self._chars.setdefault(char.upper(), CharStats())
+			stats = self._stats_for_update(char)
 			stats.correct += correct
 			stats.wrong += wrong
 		self._save()
 
+	def _stats_for_update(self, char: str) -> CharStats:
+		return self._chars.setdefault(comparable_text(char), CharStats())
+
 	def stats(self, char: str) -> CharStats:
-		return self._chars.get(char.upper(), CharStats())
+		return self._chars.get(comparable_text(char), CharStats())
 
 	def weakness(self, char: str) -> float:
-		"""0 = always right, 1 = always wrong; recent beginners count as 0.5.
+		"""0 = always right, 1 = always wrong; characters not practised yet count as 0.5.
 
 		A character needs a few attempts before a perfect score counts fully,
 		so one lucky answer doesn't hide it.
@@ -109,6 +133,23 @@ class ProgressStore:
 		self._koch_level = max(2, level)
 		self._save()
 
+	# Daily practice ---------------------------------------------------------
+
+	def practised_on(self, day: date) -> bool:
+		return self._last_practice == day
+
+	def practice_streak(self, today: date) -> int:
+		"""Days in a row; still counts until the end of the day after the last practice."""
+		if self._last_practice in (today, today - timedelta(days=1)):
+			return self._practice_streak
+		return 0
+
+	def add_practice_day(self, today: date) -> None:
+		if not self.practised_on(today):
+			self._practice_streak = self.practice_streak(today) + 1
+			self._last_practice = today
+			self._save()
+
 	# Audio settings ---------------------------------------------------------
 
 	def audio_settings(self) -> AudioSettings | None:
@@ -126,11 +167,14 @@ class ProgressStore:
 	def reset(self) -> None:
 		self._chars.clear()
 		self._koch_level = 2
+		self._last_practice = None
+		self._practice_streak = 0
 		self._save()
 
 	# Persistence --------------------------------------------------------------
 
 	def _load(self) -> None:
+		"""Read the file, checking every field: a damaged one keeps its default."""
 		try:
 			data = json.loads(self.path.read_text(encoding="utf-8"))
 		except FileNotFoundError:
@@ -138,12 +182,23 @@ class ProgressStore:
 		except (OSError, ValueError):
 			_log.warning("Progress file unreadable, starting fresh: %s", self.path)
 			return
-		chars = data.get("characters", {})
-		self._chars = {
-			c: CharStats(int(v.get("correct", 0)), int(v.get("wrong", 0))) for c, v in chars.items()
-		}
-		self._koch_level = max(2, int(data.get("koch_level", 2)))
-		self._audio = data.get("audio") or None
+		if not isinstance(data, dict):
+			_log.warning("Progress file has no progress in it, starting fresh: %s", self.path)
+			return
+		characters = data.get("characters")
+		for char, saved in characters.items() if isinstance(characters, dict) else ():
+			if isinstance(saved, dict):
+				# Adds up, because older files can hold separate results for Õ and Ö.
+				stats = self._stats_for_update(char)
+				stats.correct += _count(saved.get("correct"))
+				stats.wrong += _count(saved.get("wrong"))
+		self._koch_level = max(2, _count(data.get("koch_level")))
+		practice = data.get("practice")
+		if isinstance(practice, dict):
+			self._last_practice = _date(practice.get("last_day"))
+			self._practice_streak = _count(practice.get("streak")) if self._last_practice else 0
+		audio = data.get("audio")
+		self._audio = audio if isinstance(audio, dict) else None
 
 	def _save(self) -> None:
 		if not self._autosave:
@@ -152,6 +207,10 @@ class ProgressStore:
 			"version": _FILE_VERSION,
 			"koch_level": self._koch_level,
 			"characters": {c: asdict(s) for c, s in sorted(self._chars.items())},
+			"practice": {
+				"last_day": self._last_practice.isoformat() if self._last_practice else None,
+				"streak": self._practice_streak,
+			},
 			"audio": self._audio,
 		}
 		try:

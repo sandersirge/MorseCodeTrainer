@@ -1,4 +1,4 @@
-"""Re-export shim for the resource modules.
+"""Single import point for the resource modules.
 
 morse_data     Morse symbol tables and lookup maps
 exercise_data  Translation and test exercise texts

@@ -1,3 +1,8 @@
+"""Flashcard practice: card order, flipping and self-rating.
+
+Characters the user often gets wrong tend to come up first in a new run.
+"""
+
 from __future__ import annotations
 
 import random

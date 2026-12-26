@@ -126,9 +126,9 @@ class TestButtonStyles:
 			style = get_button_style(variant)
 			assert style.hover_color and style.hover_color != style.fg_color
 
-	def test_sizes_are_ordered(self):
-		heights = [BUTTON_SIZES[s][0] for s in ("sm", "md", "lg")]
-		assert heights == sorted(heights)
+	def test_action_buttons_have_one_size(self):
+		assert set(BUTTON_SIZES) == {"md", "sm"}
+		assert BUTTON_SIZES["md"][0] > BUTTON_SIZES["sm"][0]
 
 
 class TestBackdrop:
@@ -161,16 +161,16 @@ NB = " "
 
 class TestPrettyMorse:
 	def test_glyphs_and_gaps(self):
-		assert pretty_morse(".- -...") == f"•{NB}—{NB * 3}—{NB}•{NB}•{NB}•"
+		assert pretty_morse(".- -...") == f"•{NB}—{NB * 2} —{NB}•{NB}•{NB}•"
 
-	def test_only_word_gaps_can_wrap(self):
-		# Plain spaces (where a label may wrap) appear only between words.
-		shown = pretty_morse(".- -...   -.-.")
-		assert shown.count(" ") == 2
-		assert shown.split("  ")[1] == f"—{NB}•{NB}—{NB}•"
+	def test_lines_never_break_inside_a_letter(self):
+		# A label may wrap at plain spaces; each piece between them is a whole letter.
+		pieces = pretty_morse(".- -...   -.-.").split(" ")
+		assert [piece.replace(NB, "") for piece in pieces] == ["•—", "—•••", "/", "—•—•"]
 
-	def test_line_breaks_kept(self):
-		assert pretty_morse(".-\n-") == f"•{NB}—\n—"
+	@pytest.mark.parametrize("code", [".-   -", ".-\n-", ".- / -"])
+	def test_words_are_marked(self, code):
+		assert pretty_morse(code) == f"•{NB}—{NB * 2} /{NB * 2} —"
 
 	def test_non_morse_unchanged(self):
 		assert pretty_morse("Tere") == "Tere"

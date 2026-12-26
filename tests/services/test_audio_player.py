@@ -106,3 +106,8 @@ class TestPlayback:
 		self.player.shutdown()
 		assert self.calls["quit"] == 1
 		assert not self.player.available
+
+	def test_speed_override_is_a_separate_sound(self):
+		self.player.play_morse(".-")
+		self.player.play_morse(".-", wpm=8)
+		assert {s.wpm for _, s in self.player._sounds} == {self.store.settings.wpm, 8}

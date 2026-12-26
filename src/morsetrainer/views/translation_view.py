@@ -1,3 +1,5 @@
+"""Translation drill screens: the menu, the exercise and the finish message."""
+
 from __future__ import annotations
 
 import customtkinter as ctk
@@ -19,6 +21,7 @@ from .widgets import (
 	make_label,
 	make_page,
 	make_progress_bar,
+	make_segmented,
 	pretty_morse,
 	spread_rows,
 )
@@ -83,6 +86,7 @@ class TranslationView:
 			subtitle=t("translation.vali_suund_milles_soovid"),
 			back=(t("common.tagasi"), self.nav.practice_hub),
 			relwidth=0.7,
+			relheight=0.66,
 		)
 		spread_rows(page.body, 3)
 
@@ -90,9 +94,9 @@ class TranslationView:
 			t("translation.source_fixed"): "fixed",
 			t("translation.source_random"): "random",
 		}
-		source_toggle = ctk.CTkSegmentedButton(
+		source_toggle = make_segmented(
 			page.body,
-			values=list(sources),
+			list(sources),
 			command=lambda label: self.presenter.set_source(sources[label]),
 			font=font_body(),
 			height=40,
@@ -116,9 +120,7 @@ class TranslationView:
 				(t("common.morse_tekst"), self.show_morse_to_text),
 			)
 		):
-			make_button(directions, label, command=callback, size="lg", width=260).grid(
-				row=0, column=column, padx=14
-			)
+			make_button(directions, label, command=callback).grid(row=0, column=column, padx=14)
 
 	def show_text_to_morse(self) -> None:
 		self._start_mode("text_to_morse")
@@ -181,7 +183,7 @@ class TranslationView:
 		self._prompt_block = make_frame(body, fg_color=colors.section_bg, corner_radius=24)
 		self._prompt_block.grid(row=0, column=0, sticky="nsew", pady=(8, 16))
 		self.prompt_label = make_label(
-			self._prompt_block, state.prompt, font=self._prompt_font_medium, wraplength=900
+			self._prompt_block, state.prompt, font=self._prompt_font_medium, wraplength=1200
 		)
 		self.prompt_label.place(relx=0.5, rely=0.5, anchor="center")
 
@@ -215,21 +217,18 @@ class TranslationView:
 			t("translation.naita_vihjet"),
 			command=self.show_translation_hint,
 			variant="secondary",
-			width=140,
 		)
 		self.hint_button.grid(row=0, column=0, padx=(0, 16))
 		make_button(
 			center,
 			t("translation.kontrolli_vastust"),
 			command=self.check_translation_answer,
-			size="lg",
 		).grid(row=0, column=1)
 		self.audio_button = make_button(
 			center,
 			t("common.esita_heli"),
 			command=self.play_translation_audio,
 			variant="secondary",
-			width=140,
 		)
 		self.audio_button.grid(row=0, column=2, padx=(16, 0))
 		self.next_button = make_button(
@@ -367,9 +366,7 @@ class TranslationView:
 			text_color=colors.error_text if error else colors.text_primary,
 			wraplength=560,
 		).grid(row=1, column=0, pady=(0, 24))
-		make_button(page.body, t("common.ok"), command=self.show_menu, size="lg", width=200).grid(
-			row=2, column=0
-		)
+		make_button(page.body, t("common.ok"), command=self.show_menu).grid(row=2, column=0)
 
 
 __all__ = ["TranslationView"]

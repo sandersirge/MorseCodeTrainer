@@ -1,3 +1,5 @@
+"""Flashcard screens: deck choice, the card itself and the finish message."""
+
 from __future__ import annotations
 
 from tkinter import messagebox
@@ -11,6 +13,8 @@ from ..strings import t
 from .motion import Animation, tween_color
 from .theme import get_colors
 from .widgets import (
+	MENU_BUTTON_WIDTH,
+	attach_border_hover,
 	font_body,
 	font_mono,
 	footer_group,
@@ -80,6 +84,7 @@ class FlashcardView:
 			subtitle=t("flashcards.vali_kategooria_mida_soovid"),
 			back=(t("common.tagasi"), self.nav.learn_hub),
 			relwidth=0.7,
+			relheight=0.66,
 		)
 		decks = (
 			(t("flashcards.opi_tahti"), self.show_letters),
@@ -88,7 +93,7 @@ class FlashcardView:
 		)
 		spread_rows(page.body, len(decks))
 		for row, (label, callback) in enumerate(decks, start=1):
-			make_button(page.body, label, command=callback, size="lg", width=320).grid(
+			make_button(page.body, label, command=callback, width=MENU_BUTTON_WIDTH).grid(
 				row=row, column=0, pady=10
 			)
 
@@ -142,7 +147,13 @@ class FlashcardView:
 
 		# Card face takes all the height; rating row sits right under it.
 		page.body.grid_rowconfigure(0, weight=1)
-		self._display_frame = make_frame(page.body, fg_color=colors.section_bg, corner_radius=24)
+		self._display_frame = make_frame(
+			page.body,
+			fg_color=colors.section_bg,
+			corner_radius=24,
+			border_width=2,
+			border_color=colors.card_border,
+		)
 		self._display_frame.grid(row=0, column=0, sticky="nsew", pady=(8, 12))
 		self.display_label = make_label(
 			self._display_frame, state.display_text, font=self._display_font
@@ -152,6 +163,7 @@ class FlashcardView:
 		for widget in (self._display_frame, self.display_label):
 			widget.bind("<Button-1>", lambda _e: self.toggle_card(), add="+")
 			widget.configure(cursor="hand2")
+		attach_border_hover(self._display_frame, self.display_label)
 
 		self._rate_frame = make_frame(page.body)
 		self._rate_frame.grid(row=1, column=0, pady=(0, 4))
@@ -160,14 +172,12 @@ class FlashcardView:
 			t("flashcards.knew_it"),
 			command=lambda: self.rate_card(True),
 			variant="positive",
-			width=200,
 		).grid(row=0, column=0, padx=10)
 		make_button(
 			self._rate_frame,
 			t("flashcards.did_not_know"),
 			command=lambda: self.rate_card(False),
 			variant="danger",
-			width=200,
 		).grid(row=0, column=1, padx=10)
 
 		left, center, right = (footer_group(page.footer, c) for c in (0, 1, 2))
@@ -175,7 +185,7 @@ class FlashcardView:
 			left, t("common.liigu_tagasi"), command=self.previous_card, variant="secondary"
 		)
 		self.prev_button.grid(row=0, column=0)
-		make_button(center, t("flashcards.poora_kaarti"), command=self.toggle_card, size="lg").grid(
+		make_button(center, t("flashcards.poora_kaarti"), command=self.toggle_card).grid(
 			row=0, column=0
 		)
 		self.audio_button = make_button(
@@ -296,9 +306,7 @@ class FlashcardView:
 			text_color=colors.error_text if error else colors.text_primary,
 			wraplength=560,
 		).grid(row=1, column=0, pady=(0, 24))
-		make_button(page.body, t("common.ok"), command=self.show_menu, size="lg", width=200).grid(
-			row=2, column=0
-		)
+		make_button(page.body, t("common.ok"), command=self.show_menu).grid(row=2, column=0)
 
 
 __all__ = ["FlashcardView"]

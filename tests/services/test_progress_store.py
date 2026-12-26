@@ -2,6 +2,8 @@
 
 import json
 
+import pytest
+
 from morsetrainer.services.audio_settings import AudioSettings
 from morsetrainer.services.progress_store import ProgressStore, default_data_dir
 
@@ -65,3 +67,43 @@ class TestProgressStore:
 
 	def test_default_dir_is_per_user(self):
 		assert default_data_dir().name == "MorseCodeTrainer"
+
+	@pytest.mark.parametrize(
+		"content",
+		[
+			"[]",
+			"null",
+			'{"koch_level": null}',
+			'{"koch_level": "x"}',
+			'{"characters": 7}',
+			'{"characters": {"A": 3}}',
+			'{"characters": {"A": {"correct": "x", "wrong": null}}}',
+			'{"characters": {"A": {"correct": -4}}}',
+			'{"audio": [1]}',
+			'{"audio": {"wpm": "fast"}}',
+		],
+	)
+	def test_damaged_values_fall_back_to_defaults(self, tmp_path, content):
+		path = tmp_path / "p.json"
+		path.write_text(content, encoding="utf-8")
+		store = ProgressStore(path)
+		assert store.koch_level == 2
+		assert store.stats("A").attempts == 0
+		assert store.audio_settings() is None
+
+	def test_damaged_value_does_not_lose_the_rest(self, tmp_path):
+		path = tmp_path / "p.json"
+		path.write_text(
+			'{"koch_level": "x", "characters": {"A": 3, "B": {"correct": 2, "wrong": 1}}}',
+			encoding="utf-8",
+		)
+		assert ProgressStore(path).stats("B").attempts == 3
+
+	def test_older_results_for_o_with_tilde_are_merged(self, tmp_path):
+		path = tmp_path / "p.json"
+		path.write_text(
+			'{"characters": {"Õ": {"correct": 1, "wrong": 2}, "Ö": {"correct": 3, "wrong": 0}}}',
+			encoding="utf-8",
+		)
+		stats = ProgressStore(path).stats("ö")
+		assert (stats.correct, stats.wrong) == (4, 2)

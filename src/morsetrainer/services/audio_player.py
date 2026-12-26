@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import logging
 from collections import OrderedDict
+from dataclasses import replace
 from typing import Any
 
 from .audio_settings import AudioSettings, AudioSettingsStore
@@ -56,13 +57,19 @@ class AudioPlayer:
 			self._available = False
 		return self._available
 
-	def play_morse(self, morse_code: str) -> bool:
-		"""Play *morse_code* with the current settings. Returns True if it started."""
+	def play_morse(self, morse_code: str, *, wpm: int | None = None) -> bool:
+		"""Play *morse_code* with the current settings. Returns True if it started.
+
+		*wpm* overrides both speeds, which gives the standard 1 / 3 / 7 spacing.
+		"""
 
 		if not self._available or not morse_code.strip():
 			return False
 		try:
-			sound = self._sound_for(morse_code, self._store.settings)
+			settings = self._store.settings
+			if wpm is not None:
+				settings = replace(settings, wpm=wpm, effective_wpm=wpm)
+			sound = self._sound_for(morse_code, settings)
 			self.stop()
 			self._channel = sound.play()
 			return True

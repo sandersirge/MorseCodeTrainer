@@ -1,4 +1,4 @@
-"""Training data navigation and scoring helpers."""
+"""Steps through the prompts and answers of a translation drill."""
 
 from __future__ import annotations
 

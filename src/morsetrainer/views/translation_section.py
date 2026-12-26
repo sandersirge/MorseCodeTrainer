@@ -11,18 +11,16 @@ from ..controllers.translation_sandbox_controller import SandboxState
 from ..strings import t
 from .theme import get_colors
 from .widgets import (
+	font_body,
 	font_button_large,
-	font_callout,
 	font_mono,
 	make_button,
 	make_card,
 	make_font,
 	make_frame,
 	make_label,
+	make_segmented,
 )
-
-# Accent colours used only within this component
-_BUTTON_SEGMENT_HOVER = "#1d4ed8"
 
 
 class TranslationSection:
@@ -46,7 +44,6 @@ class TranslationSection:
 		)
 		self.container.columnconfigure(0, weight=1)
 
-		self._title_font = font_callout()
 		self._body_font = make_font(size=18, weight="bold")
 		self._button_font = font_button_large()
 		self._hint_font = make_font(size=16, weight="bold")
@@ -76,9 +73,9 @@ class TranslationSection:
 		intro = make_label(
 			self.container,
 			t("sandbox.sisesta_tekst_voi_morsekood"),
-			font=self._title_font,
+			font=font_body(),
 			text_color=get_colors().text_muted,
-			wraplength=420,
+			wraplength=560,
 		)
 		intro.grid(row=0, column=0, padx=32, pady=(28, 18))
 
@@ -94,19 +91,12 @@ class TranslationSection:
 			justify="left",
 		).grid(row=0, column=0, pady=(0, 12))
 
-		_sc = get_colors()
-		self.mode_selector = ctk.CTkSegmentedButton(
+		self.mode_selector = make_segmented(
 			mode_card,
-			values=list(self._label_to_mode.keys()),
+			list(self._label_to_mode),
 			command=self._handle_mode_change,
 			variable=self._mode_value_var,
 			font=self._button_font,
-			fg_color=_sc.entry_bg,
-			selected_color=_sc.focus_ring,
-			selected_hover_color=_BUTTON_SEGMENT_HOVER,
-			unselected_color=_sc.entry_bg,
-			unselected_hover_color=_sc.entry_border,
-			text_color=_sc.text_primary,
 		)
 		self.mode_selector.grid(row=1, column=0, sticky="ew")
 
@@ -125,8 +115,8 @@ class TranslationSection:
 			corner_radius=12,
 			height=160,
 			fg_color=_tc.entry_bg,
-			border_width=1,
-			border_color=_tc.card_border,
+			border_width=2,
+			border_color=_tc.entry_border,
 		)
 		self.input_text.grid(row=1, column=0, sticky="nsew", pady=(12, 0))
 		self.input_text.configure(wrap="word")
@@ -142,20 +132,14 @@ class TranslationSection:
 			actions,
 			text=t("sandbox.tolgi"),
 			command=self._on_translate,
-			font=self._button_font,
 			variant="primary",
-			width=160,
-			height=44,
 		).grid(row=0, column=0, padx=12)
 
 		make_button(
 			actions,
 			text=t("sandbox.puhasta"),
 			command=self._on_clear,
-			font=self._button_font,
 			variant="muted",
-			width=160,
-			height=44,
 		).grid(row=0, column=1, padx=12)
 
 		output_section = make_frame(self.container, fg_color="transparent")
@@ -173,8 +157,8 @@ class TranslationSection:
 			corner_radius=12,
 			height=160,
 			fg_color=_oc.entry_bg,
-			border_width=1,
-			border_color=_oc.card_border,
+			border_width=2,
+			border_color=_oc.entry_border,
 		)
 		self.output_text.grid(row=1, column=0, sticky="nsew", pady=(12, 0))
 		self.output_text.configure(wrap="word")

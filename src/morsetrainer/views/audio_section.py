@@ -15,15 +15,13 @@ from .theme import get_colors
 from .widgets import (
 	font_button_large,
 	font_callout,
+	get_button_style,
 	make_button,
 	make_card,
 	make_font,
 	make_frame,
 	make_label,
 )
-
-# Progress bar accent — fixed blue regardless of theme
-_SLIDER_PROGRESS_COLOR = "#2563eb"
 
 
 @dataclass
@@ -50,7 +48,6 @@ class AudioSection:
 		on_wpm_change: Callable[[int], None],
 		on_effective_wpm_change: Callable[[int], None],
 		on_pitch_change: Callable[[float], None],
-		on_home: Callable[[], None],
 		on_audio_error: Callable[[str], None],
 	) -> None:
 		self.root = root
@@ -62,7 +59,6 @@ class AudioSection:
 		self.on_wpm_change = on_wpm_change
 		self.on_effective_wpm_change = on_effective_wpm_change
 		self.on_pitch_change = on_pitch_change
-		self.on_home = on_home
 		self.on_audio_error = on_audio_error
 
 		_ac = get_colors()
@@ -176,9 +172,7 @@ class AudioSection:
 			playback_panel,
 			text=t("common.esita_heli"),
 			command=self.on_play,
-			font=self._button_font,
 			variant="positive",
-			height=44,
 		)
 		self.play_audio_button.grid(row=0, column=0, padx=(0, 12), sticky="ew")
 
@@ -186,9 +180,7 @@ class AudioSection:
 			playback_panel,
 			text=t("audio.peata_heli"),
 			command=self.stop_playback,
-			font=self._button_font,
 			variant="danger",
-			height=44,
 		)
 		self.stop_audio_button.grid(row=0, column=1, padx=(12, 0), sticky="ew")
 
@@ -200,9 +192,7 @@ class AudioSection:
 			save_panel,
 			text=t("audio.salvesta_heli"),
 			command=self.on_save,
-			font=self._button_font,
 			variant="secondary",
-			height=44,
 		)
 		self.save_audio_button.grid(row=0, column=0, sticky="ew", padx=(0, 12))
 
@@ -210,9 +200,7 @@ class AudioSection:
 			save_panel,
 			text=t("audio.salvesta_nimega"),
 			command=self.on_save_as,
-			font=self._button_font,
 			variant="secondary",
-			height=44,
 		)
 		self.save_audio_as_button.grid(row=0, column=1, sticky="ew", padx=(12, 0))
 
@@ -249,6 +237,7 @@ class AudioSection:
 			text_color=get_colors().text_muted,
 			justify="center",
 		).grid(row=0, column=0, pady=(0, 12))
+		primary = get_button_style("primary")
 		slider = ctk.CTkSlider(
 			column_frame,
 			from_=from_value,
@@ -256,8 +245,10 @@ class AudioSection:
 			number_of_steps=number_of_steps,
 			command=command,
 			orientation="vertical",
-			fg_color=get_colors().card_border,
-			progress_color=_SLIDER_PROGRESS_COLOR,
+			fg_color=get_colors().entry_border,
+			progress_color=primary.fg_color,
+			button_color=primary.fg_color,
+			button_hover_color=primary.hover_color,
 		)
 		slider.grid(row=1, column=0, sticky="ns", pady=6)
 
@@ -359,10 +350,6 @@ class AudioSection:
 		if self._updating_sliders:
 			return
 		self.on_pitch_change(float(value))
-
-	def _handle_home(self) -> None:
-		self.stop_playback()
-		self.on_home()
 
 
 __all__ = ["AudioSection", "SliderBinding"]

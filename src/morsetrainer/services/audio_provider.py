@@ -1,3 +1,5 @@
+"""The one place that imports pygame, so its start-up message can be turned off first."""
+
 from __future__ import annotations
 
 import os

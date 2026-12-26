@@ -1,3 +1,5 @@
+"""Timed test: the questions with their stopwatch, and the results screen."""
+
 from __future__ import annotations
 
 import time
@@ -7,6 +9,7 @@ import customtkinter as ctk
 
 from ..controllers.protocols import TestPresenterProtocol
 from ..controllers.test_controller import TestQuestionState
+from ..exceptions import MorseTrainerError
 from ..model.test_session import TestSummary
 from ..strings import t
 from .theme import get_colors
@@ -87,7 +90,7 @@ class TestRunnerScreen:
 		self.clear_screen()
 		try:
 			state = self.presenter.current_state()
-		except RuntimeError:
+		except MorseTrainerError:
 			self.on_exit_to_menu()
 			return
 		self._ensure_layout()
@@ -128,7 +131,7 @@ class TestRunnerScreen:
 		make_button(
 			left, t("test.tagasi_menuusse"), command=self.on_exit_to_menu, variant="secondary"
 		).grid(row=0, column=0)
-		make_button(right, t("test.vaata_vastuseid"), command=self._review_answers, size="lg").grid(
+		make_button(right, t("test.vaata_vastuseid"), command=self._review_answers).grid(
 			row=0, column=0
 		)
 
@@ -234,13 +237,14 @@ class TestRunnerScreen:
 		self._question_frame = make_frame(page.body, fg_color=colors.section_bg, corner_radius=24)
 		self._question_frame.grid(row=0, column=0, sticky="nsew", pady=(8, 16))
 		self.question_label = make_label(
-			self._question_frame, "", font=self._question_font, wraplength=900
+			self._question_frame, "", font=self._question_font, wraplength=1200
 		)
 		self.question_label.place(relx=0.5, rely=0.5, anchor="center")
 		self.answer_entry = make_entry(
 			page.body,
 			font=self._question_font,
 			width=720,
+			height=60,
 			corner_radius=12,
 			placeholder_text=t("test.sisesta_vastus_siia"),
 		)
@@ -256,9 +260,7 @@ class TestRunnerScreen:
 			center, t("common.liigu_tagasi"), command=self._previous_question, variant="secondary"
 		)
 		self.prev_button.grid(row=0, column=0)
-		self.next_button = make_button(
-			right, t("common.liigu_edasi"), command=self._next_question, size="lg"
-		)
+		self.next_button = make_button(right, t("common.liigu_edasi"), command=self._next_question)
 		self.next_button.grid(row=0, column=0)
 
 		self._built = True
@@ -300,7 +302,6 @@ class TestRunnerScreen:
 			self.next_button.configure(text=next_label)
 
 	def _handle_submit(self, _event) -> None:
-		self._capture_answer()
 		self._next_question()
 
 	def _capture_answer(self) -> None:
@@ -321,9 +322,9 @@ class TestRunnerScreen:
 		self._show_question(state)
 
 	def _previous_question(self) -> None:
-		self._capture_answer()
 		if not self.presenter.can_move_previous():
 			return
+		self._capture_answer()
 		state = self.presenter.move_previous()
 		self._show_question(state)
 

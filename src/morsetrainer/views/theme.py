@@ -1,7 +1,7 @@
-"""Shared styling constants for the modern CustomTkinter UI.
+"""Light and dark colour palettes, the current mode, and fonts.
 
-Supports light and dark themes with a unified API. Use get_colors() to retrieve
-current theme colors, or access the module-level constants for backwards compat.
+Call ``get_colors()`` whenever a widget is built or repainted, rather than keeping
+the result, so that colours follow the current mode.
 """
 
 from __future__ import annotations
@@ -56,9 +56,9 @@ LIGHT_THEME = ThemeColors(
 	section_bg="#f8fafc",
 	text_primary="#0f172a",
 	text_muted="#1e293b",
-	text_placeholder="#94a3b8",
+	text_placeholder="#64748b",
 	text_dark="#0f172a",
-	success_text="#16a34a",
+	success_text="#15803d",
 	error_text="#dc2626",
 	entry_bg="#ffffff",
 	entry_border="#cbd5e1",
@@ -91,10 +91,9 @@ def set_appearance_mode(mode: str) -> None:
 	if normalized == _current_mode:
 		return  # No change needed
 	_current_mode = normalized
-	# Note: We skip ctk.set_appearance_mode() here to avoid the flicker caused
-	# by CustomTkinter's internal widget re-rendering. Since we manually apply
-	# all colors via _apply_colors() callbacks, CTK's mode change is redundant.
-	# Notify all registered callbacks to apply our custom colors
+	# ctk.set_appearance_mode() is left out on purpose: it re-renders every widget,
+	# which flickers. Widgets get their colours from get_colors() when a screen is
+	# built, and anything that has to repaint itself registers a callback.
 	for callback in _theme_change_callbacks:
 		try:
 			callback()
@@ -110,13 +109,6 @@ def system_appearance_mode() -> str:
 		return "light" if darkdetect.theme() == "Light" else "dark"
 	except Exception:
 		return "dark"
-
-
-def toggle_appearance_mode() -> str:
-	"""Toggle between light and dark mode. Returns the new mode."""
-	new_mode = "light" if _current_mode == "dark" else "dark"
-	set_appearance_mode(new_mode)
-	return new_mode
 
 
 def register_theme_callback(callback: Callable[[], None]) -> None:

@@ -8,9 +8,8 @@ from typing import Any
 
 import customtkinter as ctk
 
-from .motion import Animation, animate, blend, tween_color
+from .motion import Animation, animate, blend
 from .theme import (
-	FONT_FAMILY_DEFAULT,
 	FONT_SIZE_4XL,
 	FONT_SIZE_LG,
 	FONT_SIZE_MD,
@@ -20,11 +19,6 @@ from .theme import (
 	get_colors,
 	resolve_font_family,
 )
-
-# ---------------------------------------------------------------------------
-# Shared styling tokens (deprecated - use theme.py constants)
-
-DEFAULT_FONT_FAMILY = FONT_FAMILY_DEFAULT
 
 
 @dataclass(frozen=True)
@@ -43,6 +37,7 @@ class ButtonStyle:
 
 
 _FILLED_TEXT = "#ffffff"
+DISABLED_STRENGTH = 0.45  # how much of its colour a disabled button keeps
 
 
 def accent_color() -> str:
@@ -63,7 +58,7 @@ def get_button_style(variant: str = "primary") -> ButtonStyle:
 	accent = accent_color()
 	styles: dict[str, ButtonStyle] = {
 		"primary": ButtonStyle("#2563eb", "#1d4ed8", _FILLED_TEXT),
-		"positive": ButtonStyle("#16a34a", "#15803d", _FILLED_TEXT),
+		"positive": ButtonStyle("#15803d", "#166534", _FILLED_TEXT),
 		"secondary": ButtonStyle(
 			"transparent", blend(colors.card_bg, accent, 0.16), accent, accent, 2
 		),
@@ -77,17 +72,20 @@ def get_button_style(variant: str = "primary") -> ButtonStyle:
 		"ghost": ButtonStyle(
 			"transparent", blend(colors.card_bg, colors.text_muted, 0.12), colors.text_muted
 		),
-		"muted": ButtonStyle(colors.entry_bg, colors.entry_border, colors.text_primary),
+		"muted": ButtonStyle(
+			colors.entry_bg, colors.entry_border, colors.text_primary, colors.entry_border, 2
+		),
 	}
 	return styles.get(variant, styles["primary"])
 
 
-# Button sizes: height, font size, corner radius, default width
+# Button sizes: height, font size, corner radius, default width. Every action button
+# has the same size and the main one stands out by colour; "sm" is for ghost links.
 BUTTON_SIZES: dict[str, tuple[int, int, int, int]] = {
-	"lg": (52, 19, 16, 240),
-	"md": (44, 16, 12, 180),
+	"md": (48, 17, 14, 200),
 	"sm": (36, 14, 10, 120),
 }
+MENU_BUTTON_WIDTH = 300  # buttons stacked in a menu
 
 
 # ---------------------------------------------------------------------------
@@ -166,19 +164,6 @@ def add_focus_highlight(widget: ctk.CTkBaseClass, focus_color: str | None = None
 		pass
 
 
-def bind_escape_to_back(root: ctk.CTk, callback: Callable[[], None]) -> str:
-	"""Bind Escape key to a back/cancel action. Returns binding ID."""
-	return root.bind("<Escape>", lambda e: callback())
-
-
-def unbind_escape(root: ctk.CTk, binding_id: str) -> None:
-	"""Remove an Escape key binding."""
-	try:
-		root.unbind("<Escape>", binding_id)
-	except Exception:
-		pass
-
-
 # ---------------------------------------------------------------------------
 # Font utilities
 
@@ -212,11 +197,6 @@ def font_title() -> ctk.CTkFont:
 	return make_font(size=FONT_SIZE_4XL, weight="bold")
 
 
-def font_subtitle() -> ctk.CTkFont:
-	"""Subtitle font (size 20, bold)."""
-	return make_font(size=FONT_SIZE_LG, weight="bold")
-
-
 def font_body() -> ctk.CTkFont:
 	"""Standard body text font (size 18)."""
 	return make_font(size=FONT_SIZE_MD)
@@ -225,11 +205,6 @@ def font_body() -> ctk.CTkFont:
 def font_muted() -> ctk.CTkFont:
 	"""Smaller muted/hint text font (size 16)."""
 	return make_font(size=FONT_SIZE_SM)
-
-
-def font_button() -> ctk.CTkFont:
-	"""Button text font (size 18, bold)."""
-	return make_font(size=FONT_SIZE_MD, weight="bold")
 
 
 def font_button_large() -> ctk.CTkFont:
@@ -245,11 +220,6 @@ def font_callout() -> ctk.CTkFont:
 def font_mono(size: int = FONT_SIZE_4XL) -> ctk.CTkFont:
 	"""Bold monospace font for Morse display (best installed mono font)."""
 	return make_font(size=size, weight="bold", family=resolve_font_family("mono"))
-
-
-def font_timer() -> ctk.CTkFont:
-	"""Timer display font (size 24, bold monospace)."""
-	return font_mono(24)
 
 
 # ---------------------------------------------------------------------------
@@ -295,27 +265,25 @@ def is_morse_text(text: str) -> bool:
 
 
 def pretty_morse(code: str) -> str:
-	"""Display form of Morse: round dots and long dashes, evenly spaced.
+	"""Display form of Morse: round dots and long dashes, with "/" between words.
 
-	Letters keep one gap, words (three spaces) a wider one; line breaks stay.
-	Inside a word only non-breaking spaces are used, so a label that wraps
-	can only break between words, never inside a letter.
-	Text that isn't pure Morse is returned unchanged.
+	Signals of one letter are joined with non-breaking spaces, so a label that wraps
+	breaks between letters, never inside one. The "/" shows which line breaks end a
+	word. Text that isn't pure Morse is returned unchanged.
 	"""
 	if not is_morse_text(code):
 		return code
-	nbsp = " "
-
-	def line(text: str) -> str:
-		return "  ".join(
-			(nbsp * 3).join(
-				nbsp.join("•" if s == "." else "—" if s == "-" else s for s in letter)
-				for letter in word.split()
-			)
-			for word in text.split("   ")
+	nbsp = "\u00a0"
+	glyphs = {".": "•", "-": "—"}
+	letter_gap = nbsp * 2 + " "
+	words = code.replace("\n", "   ").replace("/", "   ").split("   ")
+	return f"{letter_gap}/{letter_gap}".join(
+		letter_gap.join(
+			nbsp.join(glyphs.get(signal, signal) for signal in letter) for letter in word.split()
 		)
-
-	return "\n".join(line(part) for part in code.split("\n"))
+		for word in words
+		if word.strip()
+	)
 
 
 def resolve_background(widget) -> str:
@@ -337,72 +305,177 @@ def resolve_background(widget) -> str:
 	return get_colors().card_bg
 
 
-def attach_hover(button: ctk.CTkButton, variant: str) -> None:
-	"""Smooth hover/press feedback driven by colour tweens.
+class ThemedButton(ctk.CTkButton):
+	"""A button in one of the shared variants, with animated hover and press colours.
 
-	CTk's own hover swaps colours instantly; this fades over ~120 ms and adds
-	a darker shade while pressed. Colours are read from the theme at event
-	time, so it keeps working after a light/dark switch.
+	CTk's own hover swaps colours instantly; this fades over ~120 ms and adds a
+	darker shade while pressed. CTk also only dims the text of a disabled button,
+	so filled ones would still look clickable: here the whole button is dimmed.
 	"""
-	state: dict[str, Any] = {"anim": None, "inside": False}
 
-	def disabled() -> bool:
-		try:
-			return button.cget("state") == "disabled"
-		except Exception:
-			return True
-
-	def rest_color() -> str:
+	def __init__(self, parent, *, variant: str, **options) -> None:
+		self._variant = variant
+		self._fade: Animation | None = None
+		self._hovered = False
 		style = get_button_style(variant)
-		return resolve_background(button) if style.fg_color == "transparent" else style.fg_color
+		super().__init__(
+			parent,
+			fg_color=style.fg_color,
+			hover=False,
+			text_color=style.text_color,
+			text_color_disabled=blend(get_colors().card_bg, style.text_color, DISABLED_STRENGTH),
+			border_width=style.border_width,
+			cursor="hand2",
+			**options,
+		)
+		self.bind("<Enter>", self._hover_start, add="+")
+		self.bind("<Leave>", self._hover_end, add="+")
+		self.bind("<ButtonPress-1>", self._press, add="+")
+		self.bind("<ButtonRelease-1>", self._release, add="+")
 
-	def current_color() -> str:
-		color = button.cget("fg_color")
-		if isinstance(color, (tuple, list)):
-			color = color[1] if get_appearance_mode() == "dark" else color[0]
-		return rest_color() if color == "transparent" else color
+	def configure(self, require_redraw: bool = False, **options) -> None:
+		"""Like CTk's, but enabling or disabling also updates the button's colours."""
+		new_state = options.get("state")
+		changed = new_state is not None and (new_state == "disabled") != self._is_disabled()
+		super().configure(require_redraw=require_redraw, **options)
+		if changed:
+			self._show_state()
 
-	def fade_to(target: str, *, restore_transparent: bool = False) -> None:
-		start = current_color()
-		previous: Animation | None = state["anim"]
-		anim = tween_color(button, "fg_color", start, target, 120, previous)
-		state["anim"] = anim
-		if restore_transparent and get_button_style(variant).fg_color == "transparent":
-			# Go back to real transparency once faded, so theme changes stay correct.
-			button.after(140, lambda: _set_transparent_if_idle(button, state))
+	def _is_disabled(self) -> bool:
+		return self.cget("state") == "disabled"
 
-	def on_enter(_event=None) -> None:
-		state["inside"] = True
-		if not disabled():
-			fade_to(get_button_style(variant).hover_color)
+	def _show_state(self) -> None:
+		"""Jump to the resting colours of the enabled or disabled button."""
+		self._stop_fade()
+		style = get_button_style(self._variant)
+		fill, border, cursor = style.fg_color, style.border_color, "hand2"
+		if self._is_disabled():
+			background, cursor = resolve_background(self), "arrow"
+			if fill != "transparent":
+				fill = blend(background, fill, DISABLED_STRENGTH)
+			if border:
+				border = blend(background, border, DISABLED_STRENGTH)
+		elif self._hovered:
+			fill = style.hover_color
+		options = {"border_color": border} if border else {}
+		super().configure(fg_color=fill, cursor=cursor, **options)
 
-	def on_leave(_event=None) -> None:
-		state["inside"] = False
-		if not disabled():
-			fade_to(rest_color(), restore_transparent=True)
+	def _stop_fade(self) -> None:
+		if self._fade is not None:
+			self._fade.cancel()
+			self._fade = None
 
-	def on_press(_event=None) -> None:
-		if not disabled():
-			if state["anim"] is not None:
-				state["anim"].cancel()
-			button.configure(fg_color=blend(get_button_style(variant).hover_color, "#000000", 0.18))
+	def _fade_to(self, end: str, on_done: Callable[[], None] | None = None) -> None:
+		self._stop_fade()
+		start = self.cget("fg_color")
+		if start == "transparent":
+			start = resolve_background(self)
+		self._fade = animate(
+			self, 120, lambda p: self.configure(fg_color=blend(start, end, p)), on_done
+		)
 
-	def on_release(_event=None) -> None:
-		if not disabled() and state["inside"]:
-			button.configure(fg_color=get_button_style(variant).hover_color)
+	def _hover_start(self, _event=None) -> None:
+		self._hovered = True
+		if not self._is_disabled():
+			self._fade_to(get_button_style(self._variant).hover_color)
 
-	button.bind("<Enter>", on_enter, add="+")
-	button.bind("<Leave>", on_leave, add="+")
-	button.bind("<ButtonPress-1>", on_press, add="+")
-	button.bind("<ButtonRelease-1>", on_release, add="+")
+	def _hover_end(self, _event=None) -> None:
+		self._hovered = False
+		if self._is_disabled():
+			return
+		rest = get_button_style(self._variant).fg_color
+		if rest == "transparent":
+			# Fade to what is behind the button, then go back to real transparency.
+			self._fade_to(resolve_background(self), lambda: self.configure(fg_color="transparent"))
+		else:
+			self._fade_to(rest)
+
+	def _press(self, _event=None) -> None:
+		if not self._is_disabled():
+			self._stop_fade()
+			hover = get_button_style(self._variant).hover_color
+			self.configure(fg_color=blend(hover, "#000000", 0.18))
+
+	def _release(self, _event=None) -> None:
+		# The click may have closed the screen this button was on.
+		if self.winfo_exists() and self._hovered and not self._is_disabled():
+			self.configure(fg_color=get_button_style(self._variant).hover_color)
 
 
-def _set_transparent_if_idle(button: ctk.CTkButton, state: dict[str, Any]) -> None:
-	try:
-		if not state["inside"] and button.winfo_exists():
-			button.configure(fg_color="transparent")
-	except Exception:
-		pass
+def attach_border_hover(frame: ctk.CTkFrame, *children: Any) -> Callable[[], bool]:
+	"""Light up the border of a clickable panel while the mouse is over it.
+
+	Returns a function that tells whether the mouse is there now.
+	"""
+	state = {"hovered": False}
+
+	def update() -> None:
+		if frame.winfo_exists():
+			color = accent_color() if state["hovered"] else get_colors().card_border
+			frame.configure(border_color=color)
+
+	def set_hovered(hovered: bool) -> None:
+		state["hovered"] = hovered
+		# Moving onto a child is a leave and an enter at once: only the last one counts.
+		frame.after_idle(update)
+
+	for widget in (frame, *children):
+		widget.bind("<Enter>", lambda _e: set_hovered(True), add="+")
+		widget.bind("<Leave>", lambda _e: set_hovered(False), add="+")
+	return lambda: state["hovered"]
+
+
+def make_clickable(frame: ctk.CTkFrame, command: Callable[[], None], *children: Any) -> None:
+	"""Make a whole panel work like a button: mouse, Tab + Enter, and a hover border."""
+	attach_border_hover(frame, *children)
+	for widget in (frame, *children):
+		widget.bind("<Button-1>", lambda _e: command(), add="+")
+		widget.configure(cursor="hand2")
+	canvas = frame._canvas  # what CTk's bind() uses, so it has to be what gets the focus
+	canvas.configure(takefocus=True)
+	for key in ("<Return>", "<space>"):
+		frame.bind(key, lambda _e: command(), add="+")
+	frame.bind("<FocusIn>", lambda _e: frame.configure(border_color=accent_color()), add="+")
+	frame.bind(
+		"<FocusOut>", lambda _e: frame.configure(border_color=get_colors().card_border), add="+"
+	)
+
+
+class HoverCaption:
+	"""A line of text that slides out from under a button while it is pointed at.
+
+	Its space is always reserved, so nothing else moves. Reaching the button with
+	Tab shows it too.
+	"""
+
+	_SLIDE = 14  # how far it moves, in design pixels
+
+	def __init__(self, parent, button: ctk.CTkButton, text: str) -> None:
+		self.frame = make_frame(parent, width=460, height=32)
+		self._label = make_label(self.frame, text, font=font_muted(), height=24)
+		self._visible = 0.0
+		self._animation: Animation | None = None
+		button.bind("<Enter>", lambda _e: self._fade_to(1.0), add="+")
+		button.bind("<Leave>", lambda _e: self._fade_to(0.0), add="+")
+		button.bind("<KeyRelease-Tab>", lambda _e: self._fade_to(1.0), add="+")
+		button.bind("<FocusOut>", lambda _e: self._fade_to(0.0), add="+")
+
+	def _fade_to(self, end: float) -> None:
+		if self._animation is not None:
+			self._animation.cancel()
+		start = self._visible
+		self._animation = animate(
+			self.frame, 180, lambda progress: self._draw(start + (end - start) * progress)
+		)
+
+	def _draw(self, visible: float) -> None:
+		self._visible = visible
+		if visible <= 0:
+			self._label.place_forget()
+			return
+		colors = get_colors()
+		self._label.configure(text_color=blend(colors.card_bg, colors.text_muted, visible))
+		self._label.place(relx=0.5, y=6 - self._SLIDE * (1 - visible), anchor="n")
 
 
 def make_button(
@@ -422,7 +495,7 @@ def make_button(
 ) -> ctk.CTkButton:
 	"""Create a CTkButton in one of the shared variants and sizes.
 
-	``size`` ("lg", "md", "sm") sets height, font size, corner radius and a
+	``size`` ("md" or "sm") sets height, font size, corner radius and a
 	default width; explicit arguments still win.
 	"""
 
@@ -430,24 +503,39 @@ def make_button(
 	size_height, size_font, size_radius, size_width = BUTTON_SIZES.get(size, BUTTON_SIZES["md"])
 	if style.border_color:
 		options.setdefault("border_color", style.border_color)
-	button = ctk.CTkButton(
+	return ThemedButton(
 		parent,
+		variant=variant,
 		text=text,
 		command=command,
 		font=font or make_font(size=font_size or size_font, weight=weight),
-		fg_color=style.fg_color,
-		hover=False,
-		text_color=style.text_color,
-		text_color_disabled=blend(get_colors().card_bg, style.text_color, 0.45),
-		border_width=style.border_width,
 		width=width if width is not None else size_width,
 		height=height if height is not None else size_height,
 		corner_radius=corner_radius if corner_radius is not None else size_radius,
-		cursor="hand2",
 		**options,
 	)
-	attach_hover(button, variant)
-	return button
+
+
+def make_segmented(parent, values: list[str], **options) -> ctk.CTkSegmentedButton:
+	"""A row of choices where one is active, in the theme's colours.
+
+	CTk has one text colour for all segments, so the active one is light blue with
+	dark text in light mode, and dark blue with light text in dark mode.
+	"""
+	colors = get_colors()
+	light = get_appearance_mode() == "light"
+	track = blend(colors.card_bg, colors.text_primary, 0.08)
+	return ctk.CTkSegmentedButton(
+		parent,
+		values=values,
+		fg_color=track,
+		unselected_color=track,
+		unselected_hover_color=blend(colors.card_bg, colors.text_primary, 0.16),
+		selected_color="#bfdbfe" if light else "#2563eb",
+		selected_hover_color="#93c5fd" if light else "#1d4ed8",
+		text_color=colors.text_primary,
+		**options,
+	)
 
 
 def make_entry(
@@ -469,6 +557,7 @@ def make_entry(
 	options.setdefault("text_color", colors.text_primary)
 	options.setdefault("placeholder_text_color", colors.text_placeholder)
 	options.setdefault("border_width", 2)
+	options.setdefault("height", 50)  # CTk's default would cut off the larger fonts
 	entry = ctk.CTkEntry(
 		parent,
 		font=font or make_font(size=font_size, weight=weight),
@@ -605,9 +694,10 @@ def make_page(
 	body.grid(row=1, column=0, sticky="nsew", padx=48, pady=8)
 	body.grid_columnconfigure(0, weight=1)
 
-	footer = make_frame(card)
+	footer = make_frame(card, height=0)  # an empty CTkFrame would take 200 px
 	footer.grid(row=2, column=0, sticky="ew", padx=40, pady=(8, 28))
-	footer.grid_columnconfigure(1, weight=1)
+	# Equal side columns keep the centre group in the middle, whatever is beside it.
+	footer.grid_columnconfigure((0, 2), weight=1, uniform="side")
 
 	return Page(backdrop, card, header, body, footer, title_label, subtitle_label)
 
@@ -640,6 +730,8 @@ def make_progress_bar(
 	"""Create a CTkProgressBar with shared animation helpers bound to the widget."""
 	if progress_color is None:
 		progress_color = get_button_style("primary").fg_color
+	if fg_color is None:
+		fg_color = get_colors().entry_border
 
 	bar = ctk.CTkProgressBar(
 		parent,
@@ -717,7 +809,10 @@ __all__ = [
 	"BUTTON_SIZES",
 	"Page",
 	"accent_color",
-	"attach_hover",
+	"HoverCaption",
+	"MENU_BUTTON_WIDTH",
+	"attach_border_hover",
+	"make_clickable",
 	"footer_group",
 	"make_page",
 	"pretty_morse",
@@ -730,21 +825,18 @@ __all__ = [
 	"make_frame",
 	"make_card",
 	"make_progress_bar",
+	"make_segmented",
+	"ThemedButton",
 	"ButtonStyle",
 	"get_button_style",
 	# Keyboard navigation
 	"setup_keyboard_navigation",
 	"add_focus_highlight",
-	"bind_escape_to_back",
-	"unbind_escape",
 	# Font presets
 	"font_title",
-	"font_subtitle",
 	"font_body",
 	"font_muted",
-	"font_button",
 	"font_button_large",
 	"font_callout",
 	"font_mono",
-	"font_timer",
 ]

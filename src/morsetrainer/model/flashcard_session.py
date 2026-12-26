@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 
@@ -43,10 +43,6 @@ class FlashcardSession:
 		"""Replace the deck order (same cards, e.g. weak ones first) and restart."""
 		self._cards = list(cards)
 		self.index = 0
-
-	def add_cards(self, cards: Iterable[tuple[str, str]] | Iterable[Flashcard]) -> None:
-		for card in cards:
-			self._cards.append(card if isinstance(card, Flashcard) else Flashcard(*card))
 
 	def reset(self) -> None:
 		self.index = 0
