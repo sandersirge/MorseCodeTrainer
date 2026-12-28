@@ -6,19 +6,49 @@ import { button, h, morseNode, page } from "../ui.js";
 
 const STATUSES = { known: "progress.known", learning: "progress.learning", new: "progress.new" };
 
-export function progressOverview({ show, progress, audio }) {
+export function progressOverview(context, message = t("progress.hint")) {
+	const { show, progress, audio } = context;
 	const { characters, known, accuracy, streak } = overview(progress);
 	const totals = [
 		[`${known}/${characters.length}`, "progress.known_total"],
 		[accuracy === null ? "–" : `${Math.round(accuracy * 100)}%`, "practice.right_answers"],
 		[streak, "progress.streak"],
 	];
-	const detail = h("p", { class: "center muted", role: "status" }, t("progress.hint"));
+	const detail = h("p", { class: "center muted", role: "status" }, message);
+	const actions = h("div", { class: "row" });
 
 	const describe = ({ char, status, correct, wrong }) =>
 		status === "new"
 			? t("progress.not_practised", { char })
 			: t("progress.detail", { char, correct, wrong });
+
+	const showActions = () =>
+		actions.replaceChildren(
+			...(progress.hasProgress ? [button(t("progress.reset"), askReset, "ghost")] : []),
+			button(t("practice.start"), () => (location.hash = "#/tanane"), "primary"),
+		);
+
+	/** Replaces the buttons with the question, so nothing is deleted by one click. */
+	function askReset() {
+		const cancel = button(t("progress.reset_cancel"), () => {
+			showActions();
+			actions.firstChild.focus();
+		});
+		const confirm = button(
+			t("progress.reset_confirm"),
+			() => {
+				progress.reset();
+				progressOverview(context, t("progress.reset_done"));
+			},
+			"danger",
+		);
+		actions.replaceChildren(
+			h("p", { class: "center error", role: "alert" }, t("progress.reset_question")),
+			cancel,
+			confirm,
+		);
+		cancel.focus();
+	}
 
 	const tile = (item) => {
 		const showDetail = () => (detail.textContent = describe(item));
@@ -37,6 +67,7 @@ export function progressOverview({ show, progress, audio }) {
 		);
 	};
 
+	showActions();
 	show(
 		page({
 			title: t("progress.title"),
@@ -59,11 +90,7 @@ export function progressOverview({ show, progress, audio }) {
 						h("li", {}, h("span", { class: `swatch ${status}` }), t(name)),
 					),
 				),
-				h(
-					"div",
-					{ class: "row" },
-					button(t("practice.start"), () => (location.hash = "#/tanane"), "primary"),
-				),
+				actions,
 			],
 		}),
 	);

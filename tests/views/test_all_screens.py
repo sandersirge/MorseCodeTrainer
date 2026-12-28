@@ -113,3 +113,12 @@ def test_daily_practice(app):
 	app.practice_view._answer("")
 	app.practice_view._show_summary()
 	app.root.update_idletasks()
+
+
+def test_audio_settings_are_saved_when_the_app_closes(app, monkeypatch):
+	store = app.translation_sandbox_presenter._store
+	store.update(store.settings.with_wpm(33))
+	assert app.store.audio_settings() is None  # still waiting for the slider to rest
+	monkeypatch.setattr(app.root, "destroy", lambda: None)
+	app.quit()
+	assert app.store.audio_settings().wpm == 33

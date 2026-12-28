@@ -164,7 +164,13 @@ class ProgressStore:
 		self._audio = asdict(settings)
 		self._save()
 
+	@property
+	def has_progress(self) -> bool:
+		"""Whether there is anything for ``reset`` to delete."""
+		return bool(self._chars) or self._koch_level > 2 or self._last_practice is not None
+
 	def reset(self) -> None:
+		"""Delete results, Koch level and practice days; the audio settings stay."""
 		self._chars.clear()
 		self._koch_level = 2
 		self._last_practice = None

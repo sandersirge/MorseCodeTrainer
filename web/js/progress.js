@@ -113,6 +113,19 @@ export class Progress {
 		this.#save();
 	}
 
+	/** Whether there is anything for `reset` to delete. */
+	get hasProgress() {
+		return this.chars.size > 0 || this.kochLevel > MIN_KOCH_LEVEL || this.practice.last_day !== null;
+	}
+
+	/** Delete results, Koch level and practice days; the audio settings stay. */
+	reset() {
+		this.chars.clear();
+		this.kochLevel = MIN_KOCH_LEVEL;
+		this.practice = { last_day: null, streak: 0 };
+		this.#save();
+	}
+
 	updateAudio(changes) {
 		this.audio = cleanAudioSettings({ ...this.audio, ...changes });
 		this.#save();

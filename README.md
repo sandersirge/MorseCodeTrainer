@@ -208,7 +208,8 @@ MorseCodeTrainer/
 ├── run.py                    # Start from a source checkout (also used by PyInstaller)
 ├── morsetrainer.spec         # PyInstaller build spec
 ├── pyproject.toml            # Package metadata, ruff and pytest config
-├── DEVPLAN.md                # Development roadmap
+├── CHANGELOG.md              # What changed in each version
+├── DEVPLAN.md                # Plans and known limitations
 ├── docker/                   # Dockerfile and docker-compose.yml
 ├── requirements/             # runtime, build (PyInstaller), lint (ruff) and dev (all + tests)
 ├── resources/icons/          # Application icons (ICO, ICNS, PNG)
@@ -359,22 +360,7 @@ Place your icons in `resources/icons/` (see [resources/icons/README.md](resource
 
 ## 📋 Roadmap
 
-See [DEVPLAN.md](DEVPLAN.md) for detailed development plans.
-
-- [x] CI/CD pipeline with GitHub Actions
-- [x] Docker containerization
-- [x] PyInstaller packaging and release automation
-- [x] Multi-platform builds (Windows x64/x86, macOS arm64, Linux x64/arm64)
-- [x] Application icons
-- [x] Accessibility improvements (keyboard navigation, light/dark mode)
-- [x] Typed exception hierarchy with Estonian user messages
-- [x] Property-based tests with Hypothesis
-- [x] Smoke test suite (`pytest -m smoke`)
-- [x] Navigator routing & ViewStack frame-swap architecture
-- [x] Protocol-based presenter decoupling
-- [x] In-memory audio synthesis with shared WPM/Farnsworth settings
-- [ ] Custom deck import/export
-- [ ] Analytics exports (CSV summaries)
+See [DEVPLAN.md](DEVPLAN.md) for the plans and [CHANGELOG.md](CHANGELOG.md) for what has been done.
 
 ## 🤝 Contributing
 

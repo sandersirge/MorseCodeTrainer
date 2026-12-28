@@ -157,6 +157,22 @@ test("progress survives a reload", () => {
 	assert.equal(reloaded.audio.effective_wpm, 10); // never above the character speed
 });
 
+test("reset deletes the progress but keeps the audio settings", () => {
+	const storage = memoryStorage();
+	const progress = new Progress(storage);
+	assert.equal(progress.hasProgress, false);
+	progress.record({ K: [3, 1] });
+	progress.setKochLevel(7);
+	progress.addPracticeDay(new Date());
+	progress.updateAudio({ wpm: 10 });
+	assert.equal(progress.hasProgress, true);
+	progress.reset();
+	const reloaded = new Progress(storage);
+	assert.equal(reloaded.hasProgress, false);
+	assert.equal(reloaded.kochLevel, 2);
+	assert.equal(reloaded.audio.wpm, 10);
+});
+
 test("damaged saved data falls back to defaults", () => {
 	const damaged = ["{", "[]", "null", '{"koch_level":null}', '{"koch_level":"x","audio":[1]}'];
 	damaged.push('{"characters":{"A":3,"B":null,"C":{"correct":-1}}}', '{"characters":7}');

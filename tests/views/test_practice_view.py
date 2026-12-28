@@ -118,6 +118,23 @@ def test_progress_view(root, presenter, store):
 	assert view.detail.cget("text") == t("progress.not_practised", char="A")
 
 
+def test_reset_asks_first(root, presenter, store):
+	view = ProgressView(root=root, nav=MagicMock(), audio_player=MagicMock(), presenter=presenter)
+	view.show()
+	assert t("progress.reset") not in _texts(root)  # nothing to delete yet
+	store.record_many({"K": (9, 0)})
+	view.show()
+	assert t("progress.reset") in _texts(root)
+	view._ask_reset()
+	view._describe(presenter.overview().characters[0])  # hovering must not hide the question
+	assert view.detail.cget("text") == t("progress.reset_question")
+	assert store.has_progress
+	view._reset()
+	assert not store.has_progress
+	assert t("progress.reset") not in _texts(root)
+	assert view.detail.cget("text") == t("progress.reset_done")
+
+
 def test_home_card(root, presenter, store):
 	home = HomeView(root, MagicMock(), presenter)
 	home.show()

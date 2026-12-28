@@ -1,4 +1,4 @@
-"""Tests for widget helper functions (non-Tk logic only)."""
+"""Tests for widget helper functions."""
 
 import pytest
 
@@ -7,7 +7,12 @@ from morsetrainer.views.theme import (
 	LIGHT_THEME,
 	set_appearance_mode,
 )
-from morsetrainer.views.widgets import ButtonStyle, get_button_style
+from morsetrainer.views.widgets import (
+	ButtonStyle,
+	get_button_style,
+	make_button,
+	setup_keyboard_navigation,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -102,3 +107,31 @@ class TestButtonStyleDataclass:
 		a = ButtonStyle("#a", "#b", "#c")
 		b = ButtonStyle("#x", "#b", "#c")
 		assert a != b
+
+
+class TestKeyboardActivation:
+	@staticmethod
+	def _button(root, command):
+		"""A button and its key handlers; a hidden window gets no real key presses."""
+		button = make_button(root, "Nupp", command=command)
+		handlers = {}
+		button.bind = lambda key, handler: handlers.update({key: handler})
+		setup_keyboard_navigation([button])
+		return button, handlers
+
+	def test_disabled_button_ignores_the_keyboard(self, root):
+		calls = []
+		button, handlers = self._button(root, lambda: calls.append(1))
+		for key in ("<Return>", "<KP_Enter>", "<space>"):
+			handlers[key](None)
+		assert len(calls) == 3
+		button.configure(state="disabled")
+		handlers["<Return>"](None)
+		button.destroy()
+		assert len(calls) == 3
+
+	def test_error_in_a_command_is_not_hidden(self, root):
+		button, handlers = self._button(root, lambda: 1 / 0)
+		with pytest.raises(ZeroDivisionError):
+			handlers["<Return>"](None)
+		button.destroy()
