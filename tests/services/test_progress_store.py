@@ -62,8 +62,13 @@ class TestProgressStore:
 		store = ProgressStore(tmp_path / "p.json")
 		store.record("A", False)
 		store.set_koch_level(9)
+		store.save_audio_settings(AudioSettings(wpm=30))
+		assert store.has_progress
 		store.reset()
-		assert store.stats("A").attempts == 0 and store.koch_level == 2
+		reloaded = ProgressStore(store.path)
+		assert reloaded.stats("A").attempts == 0 and reloaded.koch_level == 2
+		assert not reloaded.has_progress
+		assert reloaded.audio_settings().wpm == 30
 
 	def test_default_dir_is_per_user(self):
 		assert default_data_dir().name == "MorseCodeTrainer"

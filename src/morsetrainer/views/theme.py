@@ -6,6 +6,7 @@ the result, so that colours follow the current mode.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -69,6 +70,7 @@ LIGHT_THEME = ThemeColors(
 # Theme State Management
 # ---------------------------------------------------------------------------
 
+_log = logging.getLogger(__name__)
 _current_mode: str = "dark"
 _theme_change_callbacks: list[Callable[[], None]] = []
 
@@ -98,7 +100,7 @@ def set_appearance_mode(mode: str) -> None:
 		try:
 			callback()
 		except Exception:
-			pass
+			_log.exception("Theme change callback failed")
 
 
 def system_appearance_mode() -> str:

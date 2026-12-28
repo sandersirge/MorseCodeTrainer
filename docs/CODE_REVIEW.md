@@ -7,6 +7,9 @@ documentation files. The tests were run and partly read. At this commit 847 test
 **Update, same day:** the bugs in section 1 are fixed, each with a test. The unused code is removed,
 the comments in section 3 are corrected, and so are the version and README points in section 4. Everything else below is still open.
 
+**Update, 2026-12-29:** also fixed: hidden errors in keyboard-pressed buttons and theme callbacks
+(2.7), saving on every slider step, the repeated `tee`, and the outdated DEVPLAN.
+
 ## Overall state
 
 The layering is sound: views → presenters → models and services, with all UI text in one catalog and

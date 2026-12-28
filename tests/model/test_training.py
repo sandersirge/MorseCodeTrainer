@@ -18,6 +18,9 @@ from morsetrainer.utils.morse_translator import convert_text_to_morse
 
 
 class TestKoch:
+	def test_drill_words_have_no_duplicates(self):
+		assert len(set(WORDS_ET)) == len(WORDS_ET)
+
 	def test_order_starts_with_k_m_and_has_no_duplicates(self):
 		assert KOCH_ORDER[:2] == ("K", "M")
 		assert len(set(KOCH_ORDER)) == len(KOCH_ORDER)

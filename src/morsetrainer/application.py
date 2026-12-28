@@ -8,7 +8,8 @@ navigation.
 from __future__ import annotations
 
 import random
-from collections.abc import Generator
+import sys
+from collections.abc import Callable, Generator
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -32,6 +33,8 @@ from .services import (
 	create_translation_resources,
 	pygame,
 )
+from .services.app_log import log_error, start_logging
+from .services.audio_settings import AudioSettings
 from .services.progress_store import ProgressStore
 from .strings import t
 from .view_stack import ViewStack
@@ -50,6 +53,9 @@ from .views.window import MainWindow
 
 APP_TITLE = t("app.morsekoodi_oppimisprogramm")
 
+# A dragged slider changes the settings many times a second; save once it has been still this long.
+SAVE_DELAY_MS = 500
+
 # Depth in the menu tree decides the slide direction of screen changes.
 SCREEN_DEPTHS = {
 	"home": 0,
@@ -67,6 +73,31 @@ SCREEN_DEPTHS = {
 }
 
 
+class DelayedSave:
+	"""Passes on only the last audio settings, once they have stopped changing."""
+
+	def __init__(self, root: ctk.CTk, save: Callable[[AudioSettings], None]) -> None:
+		self._root = root
+		self._save = save
+		self._waiting: AudioSettings | None = None
+		self._job: str | None = None
+
+	def __call__(self, settings: AudioSettings) -> None:
+		if self._job is not None:
+			self._root.after_cancel(self._job)
+		self._waiting = settings
+		self._job = self._root.after(SAVE_DELAY_MS, self.flush)
+
+	def flush(self) -> None:
+		"""Save now if something is waiting."""
+		if self._job is not None:
+			self._root.after_cancel(self._job)
+			self._job = None
+		if self._waiting is not None:
+			settings, self._waiting = self._waiting, None
+			self._save(settings)
+
+
 class Application:
 	"""Coordinates UI screens and shared presenters for the program."""
 
@@ -82,8 +113,10 @@ class Application:
 		koch_presenter: KochPresenter | None = None,
 		keyer_presenter: KeyerPresenter | None = None,
 		window: MainWindow | None = None,
+		before_quit: Callable[[], None] | None = None,
 	) -> None:
 		self.root = root
+		self._before_quit = before_quit
 		self.audio = audio_player
 		self.flashcard_presenter = flashcard_presenter
 		self.translation_presenter = translation_presenter
@@ -152,7 +185,9 @@ class Application:
 		self.root.mainloop()
 
 	def quit(self) -> None:
-		"""Close the audio device before the window, on every platform."""
+		"""Save, then close the audio device before the window, on every platform."""
+		if self._before_quit is not None:
+			self._before_quit()
 		self.audio.shutdown()
 		self.root.destroy()
 
@@ -284,7 +319,8 @@ def build_steps(
 	# Saved progress also remembers the audio settings between runs.
 	progress = ProgressStore()
 	settings_store = AudioSettingsStore(progress.audio_settings())
-	settings_store.subscribe(progress.save_audio_settings)
+	save_audio_settings = DelayedSave(root, progress.save_audio_settings)
+	settings_store.subscribe(save_audio_settings)
 	audio_player = AudioPlayer(pygame_module or pygame, settings_store)
 	audio_player.start()
 
@@ -319,6 +355,7 @@ def build_steps(
 		koch_presenter=deps.koch_presenter,
 		keyer_presenter=deps.keyer_presenter,
 		window=window,
+		before_quit=save_audio_settings.flush,
 	)
 	nav = Navigator(
 		home=app.show_home,
@@ -363,7 +400,10 @@ def launch() -> None:
 	from .views.splash import SplashScreen, fade_in_window
 	from .views.theme import set_appearance_mode, system_appearance_mode
 
+	start_logging()
+	sys.excepthook = log_error
 	root = ctk.CTk()
+	root.report_callback_exception = log_error
 	mode = system_appearance_mode()
 	ctk.set_appearance_mode(mode)
 	set_appearance_mode(mode)

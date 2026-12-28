@@ -108,19 +108,9 @@ def setup_keyboard_navigation(widgets: list[ctk.CTkBaseClass]) -> None:
 
 		# Add Enter key binding for buttons
 		if isinstance(widget, ctk.CTkButton):
-			widget.bind("<Return>", lambda e, w=widget: _invoke_button(w))
-			widget.bind("<KP_Enter>", lambda e, w=widget: _invoke_button(w))
-			widget.bind("<space>", lambda e, w=widget: _invoke_button(w))
-
-
-def _invoke_button(button: ctk.CTkButton) -> None:
-	"""Safely invoke a button's command."""
-	try:
-		command = button.cget("command")
-		if command:
-			command()
-	except Exception:
-		pass
+			widget.bind("<Return>", lambda e, w=widget: w.invoke())
+			widget.bind("<KP_Enter>", lambda e, w=widget: w.invoke())
+			widget.bind("<space>", lambda e, w=widget: w.invoke())
 
 
 def add_focus_highlight(widget: ctk.CTkBaseClass, focus_color: str | None = None) -> None:

@@ -15,6 +15,7 @@ from .widgets import (
 	font_callout,
 	font_mono,
 	font_muted,
+	footer_group,
 	make_button,
 	make_clickable,
 	make_frame,
@@ -50,12 +51,49 @@ class ProgressView:
 		self._tiles(page.body, overview.characters).grid(row=1, column=0, sticky="nsew", pady=16)
 		self._legend(page.body).grid(row=2, column=0)
 		self.detail = make_label(
-			page.footer, t("progress.hint"), font=font_body(), text_color=get_colors().text_muted
+			page.footer,
+			t("progress.hint"),
+			font=font_body(),
+			text_color=get_colors().text_muted,
+			wraplength=420,
+			justify="left",
 		)
 		self.detail.grid(row=0, column=0, sticky="w")
-		make_button(page.footer, t("practice.start"), command=self.nav.practice).grid(
-			row=0, column=2, sticky="e"
+		self._asking = False
+		self.footer = page.footer
+		self._show_actions()
+
+	def _show_actions(self) -> None:
+		buttons = self._new_buttons()
+		if self.presenter.has_progress:
+			make_button(
+				buttons, t("progress.reset"), command=self._ask_reset, variant="ghost", size="sm"
+			).grid(row=0, column=0, padx=(0, 16))
+		make_button(buttons, t("practice.start"), command=self.nav.practice).grid(row=0, column=1)
+
+	def _ask_reset(self) -> None:
+		"""Replace the footer with the question, so nothing is deleted by one click."""
+		self._asking = True
+		self.detail.configure(text=t("progress.reset_question"), text_color=get_colors().error_text)
+		buttons = self._new_buttons()
+		cancel = make_button(
+			buttons, t("progress.reset_cancel"), command=self.show, variant="secondary"
 		)
+		cancel.grid(row=0, column=0, padx=(0, 16))
+		make_button(
+			buttons, t("progress.reset_confirm"), command=self._reset, variant="danger"
+		).grid(row=0, column=1)
+		cancel.focus_set()
+
+	def _reset(self) -> None:
+		self.presenter.reset_progress()
+		self.show()
+		self.detail.configure(text=t("progress.reset_done"))
+
+	def _new_buttons(self) -> ctk.CTkFrame:
+		for old in self.footer.grid_slaves(row=0, column=2):
+			old.destroy()
+		return footer_group(self.footer, 2)
 
 	def _totals(self, parent, overview: ProgressOverview) -> ctk.CTkFrame:
 		accuracy = "–" if overview.accuracy is None else f"{round(overview.accuracy * 100)}%"
@@ -116,6 +154,8 @@ class ProgressView:
 		return grid
 
 	def _describe(self, item: CharacterProgress) -> None:
+		if self._asking:
+			return  # keep the question visible
 		if item.status == "new":
 			text = t("progress.not_practised", char=item.char)
 		else:

@@ -89,6 +89,13 @@ class PracticePresenter:
 			done_today=self._progress.practised_on(self._today()),
 		)
 
+	@property
+	def has_progress(self) -> bool:
+		return self._progress.has_progress
+
+	def reset_progress(self) -> None:
+		self._progress.reset()
+
 	def start(self, *, with_sound: bool) -> PracticeState:
 		weakest = self._progress.weakest(list(ALL_CHARACTERS), FOCUS_COUNT)
 		self._session = PracticeSession(
