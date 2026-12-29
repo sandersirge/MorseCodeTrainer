@@ -129,10 +129,13 @@ class IntroductionView:
 		self.nav = nav
 		self.audio = audio_player
 		self._morse = ""
+		self._first_run_job: str | None = None
 		self._playing: Animation | None = None
 
 	def show(self) -> None:
 		self._playing = None
+		if self._first_run_job is not None:
+			self.root.after_cancel(self._first_run_job)
 		for widget in self.root.winfo_children():
 			widget.destroy()
 		page = make_page(
@@ -153,7 +156,7 @@ class IntroductionView:
 		self._build_shortcuts(page.body).grid(row=3, column=0, sticky="nsew")
 		self._set_text(EXAMPLE)
 		# One silent run after the screen has slid in shows how the timeline is read.
-		self.timeline.after(500, self._first_run)
+		self._first_run_job = self.root.after(500, self._first_run)
 
 	# Demo -----------------------------------------------------------------------
 
@@ -202,6 +205,7 @@ class IntroductionView:
 			self.play_button.configure(state="normal" if morse else "disabled")
 
 	def _first_run(self) -> None:
+		self._first_run_job = None
 		if self._playing is None and self.timeline.winfo_ismapped():
 			self._run()
 

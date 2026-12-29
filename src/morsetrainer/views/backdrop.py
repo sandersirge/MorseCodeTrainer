@@ -49,6 +49,9 @@ class PatternBackdrop(ctk.CTkCanvas):
 	def _on_destroy(self, event) -> None:
 		if event.widget is self:
 			unregister_theme_callback(self.redraw)
+			if self._job is not None:
+				self.after_cancel(self._job)
+				self._job = None
 
 	def redraw(self) -> None:
 		self._job = None
