@@ -50,6 +50,22 @@ def test_menus(app):
 		app.root.update_idletasks()
 
 
+def test_closed_screens_leave_no_timers(app):
+	"""A leftover timer can call a new widget's handler that got the same internal name."""
+	tk = app.root.tk
+	before = tk.splitlist(tk.call("after", "info"))  # other tests' leftovers
+	for show in (app.show_translation_sandbox, app.show_introduction, app.show_home):
+		for _ in range(2):  # the second time destroys the first one's widgets
+			show()
+			app.root.update_idletasks()
+	commands = [
+		tk.splitlist(tk.splitlist(tk.call("after", "info", timer))[0])[0]
+		for timer in tk.splitlist(tk.call("after", "info"))
+		if timer not in before
+	]
+	assert [name for name in commands if not tk.call("info", "commands", name)] == []
+
+
 def test_flashcards(app):
 	app.show_flashcards()
 	view = app.flashcard_view

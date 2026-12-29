@@ -23,6 +23,26 @@ from .widgets import (
 )
 
 
+class TextBox(ctk.CTkTextbox):
+	"""A text box that stops its timer when it is destroyed.
+
+	CTk checks the scrollbars with a repeating timer and never cancels it. Tk then calls
+	a command that no longer exists, or by chance a new one that got the same name.
+	"""
+
+	_timer: str | None = None
+
+	def after(self, ms, func=None, *args):
+		self._timer = super().after(ms, func, *args)
+		return self._timer
+
+	def destroy(self) -> None:
+		if self._timer is not None:
+			self.after_cancel(self._timer)
+			self._timer = None
+		super().destroy()
+
+
 class TranslationSection:
 	"""Left-side translation controls and text panes."""
 
@@ -109,7 +129,7 @@ class TranslationSection:
 		self.input_label.grid(row=0, column=0, sticky="w")
 
 		_tc = get_colors()
-		self.input_text = ctk.CTkTextbox(
+		self.input_text = TextBox(
 			input_section,
 			font=self._mono_font,
 			corner_radius=12,
@@ -151,7 +171,7 @@ class TranslationSection:
 		self.output_label.grid(row=0, column=0, sticky="w")
 
 		_oc = get_colors()
-		self.output_text = ctk.CTkTextbox(
+		self.output_text = TextBox(
 			output_section,
 			font=self._mono_font,
 			corner_radius=12,
